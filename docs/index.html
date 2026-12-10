@@ -193,6 +193,26 @@ body:has(#resultBackdrop:not([hidden])) #result .venue{background:rgba(10,22,38,
 #result .result-seal,#result .venue-logo{filter:url(#arrows-gold-alpha)}
 #result .venue-logo{margin:12px auto 16px}
 #cardPreview{display:block;max-width:100%;margin:12px auto}#cardPreview[hidden]{display:none}
+#result .venue-link:disabled{opacity:1;background:#152538;color:#dfc995;border:1px solid #cba66266;box-shadow:none;cursor:default;margin-bottom:6px}
+#venueStatus{display:block;color:#cbd3de;font-size:13px}
+#quiz .track{overflow:visible;border-radius:4px}
+#quiz #progress{border-radius:4px;background:linear-gradient(90deg,#ad8144,#ffe4a0);box-shadow:0 0 8px #f6bd5680;transition:width .32s ease}
+.reveal-stage,#loading .panel{position:relative;isolation:isolate}
+.reveal-sparks{display:none;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #result.active .reveal-stage,#loading.active .panel{overflow:clip}
+ .reveal-stage:before,#loading.active .panel:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#ffda8066,transparent 68%);animation:halo 1.12s ease-out both}
+ #result.active #avatar{animation:unveil .62s cubic-bezier(.2,.75,.25,1) both}
+ .reveal-sparks{display:block;position:absolute;inset:0;z-index:1;overflow:hidden;animation:clearSparks 1.22s forwards}
+ .reveal-sparks i{position:absolute;left:calc(50% + var(--dx)*.47);top:calc(50% + var(--dy)*.49);width:4px;height:4px;border-radius:50%;background:#ffe7a1;box-shadow:0 0 8px #ffbc51;animation:glint .86s var(--lag) ease-out both}
+ .reveal-stage .reveal-sparks i:nth-child(4n+1){width:12px;height:12px;border:2px dashed #fff0b7;background:#bd8732;outline:1px solid #d7a545}
+ #loading .reveal-sparks i{animation-direction:reverse;animation-duration:.7s}
+ @keyframes clearSparks{99%{visibility:visible}100%{visibility:hidden}}
+ @keyframes halo{0%,100%{opacity:0}30%{opacity:1}}
+ @keyframes unveil{0%{opacity:.25;transform:scale(.91)}65%{opacity:1;transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
+ @keyframes glint{0%{opacity:0;left:calc(50% + var(--dx)*.26);top:calc(50% + var(--dy)*.26);transform:scale(.4)}24%{opacity:1}100%{opacity:0;left:calc(50% + var(--dx)*.53);top:calc(50% + var(--dy)*.53);transform:rotate(100deg)}}
+}
+@media(prefers-reduced-motion:reduce){#quiz #progress{transition:none}}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -295,6 +315,8 @@ function stopCue(){if(cueSource){try{cueSource.stop()}catch{}cueSource=null}cons
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').setAttribute('aria-pressed',String(soundOn));$('sound').textContent=soundOn?'♪ 音 ON':'♪ 音 OFF';if(!soundOn){stopCue();muteBells();}else{ping(0);primeCue()}soundtrack(musicPage);};
 function revealResult(){
  const token=++revealId;
+ $('loading').querySelector?.('.panel')?.querySelector('.reveal-sparks')?.remove();
+ $('loading').querySelector?.('.panel')?.insertAdjacentHTML('afterbegin',sparks(16));
  show('loading');
  const quiet=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -375,8 +397,18 @@ function sumAxis(questions,answers,axis){return questions.reduce((s,q,i)=>s+(q.a
 function initialQuestions(){return [...common,...everydayItems];}
 function adaptiveQuestion(i,questions,answers){const a=adaptive[i-21],s=sumAxis(questions.slice(0,i),answers,a.axis);return s>0?a.pos:s<0?a.neg:a.tie;}
 function begin(){state.questions=initialQuestions();state.answers=[];state.index=0;state.result=null;show('quiz');renderQuestion();}
-function renderQuestion(){const i=state.index;questionPhoto(i);if(i>=21&&!state.questions[i])state.questions[i]=adaptiveQuestion(i,state.questions,state.answers);const q=state.questions[i];$('soundHint').hidden=i!==23;$('usualHint').hidden=i===23;$('counter').textContent=`${i+1} / 24`;$('progress').style.width=`${(i+1)/24*100}%`;$('phase').textContent=i<12?'PERSONALITY':i<21?'LIFESTYLE':'YOUR STYLE';$('qLabel').textContent=`QUESTION ${String(i+1).padStart(2,'0')}`;$('question').textContent=q.text;$('back').textContent=i===0?'← プロフィール':'← 戻る';$('next').textContent=i===23?'結果を見る　→':'次の質問　→';$('scale').innerHTML=[3,2,1,0,-1,-2,-3].map(v=>`<button type="button" data-v="${v}" aria-label="${labels[v]}" aria-pressed="${state.answers[i]===v}"><span class="circle" style="--d:${24+Math.abs(v)*6}px;--c:${v>0?'#83c5b2':v<0?'#c3979a':'#9aa6a5'}">${state.answers[i]===v?'✓':''}</span></button>`).join('');$('scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.v)));$('answerText').textContent=labels[state.answers[i]]||'回答を選んでください';$('next').disabled=state.answers[i]===undefined;}
-function choose(v){ping(v);const i=state.index;if(state.answers[i]!==v){state.answers[i]=v;state.answers.length=i+1;state.questions.length=Math.max(21,i+1);}renderQuestion();}
+function renderQuestion(){const i=state.index;
+ const bar=$('progress');
+ if(bar.dataset.step!==String(i)){
+  bar.dataset.step=String(i);
+  if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+   bar.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],420);
+   $('question').animate?.([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],180);
+  }
+ }
+ questionPhoto(i);if(i>=21&&!state.questions[i])state.questions[i]=adaptiveQuestion(i,state.questions,state.answers);const q=state.questions[i];$('soundHint').hidden=i!==23;$('usualHint').hidden=i===23;$('counter').textContent=`${i+1} / 24`;$('progress').style.width=`${(i+1)/24*100}%`;$('phase').textContent=i<12?'PERSONALITY':i<21?'LIFESTYLE':'YOUR STYLE';$('qLabel').textContent=`QUESTION ${String(i+1).padStart(2,'0')}`;$('question').textContent=q.text;$('back').textContent=i===0?'← プロフィール':'← 戻る';$('next').textContent=i===23?'結果を見る　→':'次の質問　→';$('scale').innerHTML=[3,2,1,0,-1,-2,-3].map(v=>`<button type="button" data-v="${v}" aria-label="${labels[v]}" aria-pressed="${state.answers[i]===v}"><span class="circle" style="--d:${24+Math.abs(v)*6}px;--c:${v>0?'#83c5b2':v<0?'#c3979a':'#9aa6a5'}">${state.answers[i]===v?'✓':''}</span></button>`).join('');$('scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.v)));$('answerText').textContent=labels[state.answers[i]]||'回答を選んでください';$('next').disabled=state.answers[i]===undefined;}
+function choose(v){ping(v);const i=state.index;
+ if(i===23&&state.answers[i]===undefined){ping(1,.095,.54);ping(3,.19,.46)}if(state.answers[i]!==v){state.answers[i]=v;state.answers.length=i+1;state.questions.length=Math.max(21,i+1);}renderQuestion();}
 $('next').onclick=()=>{if(state.answers[state.index]===undefined)return;if(state.index===23){state.result=calculate(state.questions,state.answers);revealResult();}else{state.index++;renderQuestion();$('question').focus({preventScroll:true});}};
 $('back').onclick=()=>{if(state.index===0)show('profile');else{state.index--;renderQuestion();}};
 $('start').onclick=()=>{sceneOrder.length=0;show('profile')};$('begin').onclick=begin;$('topBtn').onclick=()=>{if(document.querySelector('#quiz.active')&&!confirm('診断を中断してトップへ戻りますか？'))return;show('home');};$('retry').onclick=()=>{sceneOrder.length=0;state.answers=[];state.questions=[];state.index=0;show('profile');};
@@ -669,7 +701,15 @@ function venueCard(r,game){
   ME:`気分を変えたくなったら、同じ店に${others}もあります。自分のタイミングで卓を変えて、どのゲームでいちばん時間を忘れるか、比べてみてください。`,
   MR:`${others}も楽しめるお店ですが、今日は${game}ひと筋、という過ごし方も大歓迎。自分のペースで一局ずつ向き合える、お気に入りの場所になりそうです。`
  }[r.code.slice(2)];
- return `<section class="section venue"><h3>あなたにおすすめのお店</h3><div class="venue-logo" role="img" aria-label="Arrows CASINO &amp; POKER"></div><p>${scene}</p><p>${welcome}</p><p>${invitation}</p><a class="primary venue-link" href="https://x.com/CASINO_Arrows" target="_blank" rel="noopener noreferrer" aria-label="ARROWS小倉店のXを新しいタブで見る">ちょっと覗いてみる？<span aria-hidden="true">→</span></a><small>小倉店のXが開きます</small></section>`;
+ return `<section class="section venue"><h3>あなたにおすすめのお店</h3><div class="venue-logo" role="img" aria-label="Arrows CASINO &amp; POKER"></div><p>${scene}</p><p>${welcome}</p><p>${invitation}</p>${venueAction()}</section>`;
+}
+// Set this to the published store page when it is ready.
+const venuePage='';
+function venueAction(){
+ const label='ちょっと気になるかも';
+ return venuePage
+  ? `<a class="primary venue-link" href="${venuePage}">${label}<span aria-hidden="true">→</span></a>`
+  : `<button type="button" class="primary venue-link" disabled aria-describedby="venueStatus">${label}</button><small id="venueStatus">店舗紹介ページは準備中です</small>`;
 }
 function matches(r,friend){
  const [mind,pace,company,place]=r.code;
@@ -766,7 +806,7 @@ function soundtrack(page){
  schedule();band.timer=setInterval(schedule,100);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCue();soundtrack(musicPage)});
-function ping(value){
+function ping(value,delay=0,level=1){
  if(!soundOn)return;
  try{
   const Engine=window.AudioContext||window.webkitAudioContext;
@@ -774,10 +814,10 @@ function ping(value){
   const ctx=bellContext||(bellContext=new Engine());
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   const hz=[523.25,587.33,659.25,783.99,880,987.77,1046.5][value+3];
-  const t=ctx.currentTime;
+  const t=ctx.currentTime+delay;
   for(const [ratio,volume,length] of [[1,.095,.29],[2,.024,.16]]){
    const osc=ctx.createOscillator(),env=ctx.createGain();
-   osc.frequency.value=hz*ratio;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(volume,t+.009);env.gain.exponentialRampToValueAtTime(.0001,t+length);
+   osc.frequency.value=hz*ratio;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(volume*level,t+.009);env.gain.exponentialRampToValueAtTime(.0001,t+length);
    osc.connect(env);env.connect(ctx.destination);voices.add(osc);
    osc.onended=()=>{voices.delete(osc);osc.disconnect();env.disconnect();};
    osc.start(t);osc.stop(t+length+.01);
@@ -795,7 +835,13 @@ function axisRow(axis,left){
  const color=value=>value>=50?'var(--accent)':'var(--track)';
  return `<div class="axis"${left===0||left===100?' data-edge':''}><div class="axis-head">${side(axis[2],left)}${side(axis[3],100-left)}</div><div class="axisbar" aria-hidden="true" style="--split:${left}%;--left:${color(left)};--right:${color(100-left)}"></div></div>`;
 }
-function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section"><h3>カジノプレイヤー属性</h3>${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}</section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindMatches();$('toast').textContent='';}
+function sparks(count){
+ return '<div class="reveal-sparks" aria-hidden="true">'+Array.from({length:count},(_,i)=>{
+  const angle=2*Math.PI*i/count,dist=76+(i*37)%25;
+  return `<i style="--dx:${Math.round(Math.cos(angle)*dist)}%;--dy:${Math.round(Math.sin(angle)*dist)}%;--lag:${i%5*36}ms"></i>`;
+ }).join('')+'</div>';
+}
+function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section"><h3>カジノプレイヤー属性</h3>${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}</section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindMatches();$('toast').textContent='';}
 const publicUrl='https://odishblueblue-sudo.github.io/arrows-private-preview/';
 function shareText(){return `私のカジノプレイヤータイプは「${identity(state.result).name}」でした！\n\nあなたはどんなカジノプレイヤー？\nCASINO PLAYER TYPEで診断してみよう。`;}
 const message=()=>shareText()+'\n\n'+publicUrl;
