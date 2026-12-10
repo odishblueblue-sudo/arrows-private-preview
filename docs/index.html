@@ -156,13 +156,13 @@ body,header,#result .result-card,#result .venue{background:var(--bg)}
 @media(max-width:360px){#profile .panel{padding-inline:13px}}
 
 .diagnosis-name{display:none;font:600 clamp(11px,3.3vw,16px)/1.25 system-ui,sans-serif;letter-spacing:.06em;color:#f5dfac}
-body:has(:is(#profile,#quiz,#result).active) header .brand{display:none}
-body:has(:is(#profile,#quiz,#result).active) .diagnosis-name{display:block}
+body:has(:is(#home,#profile,#quiz,#result).active) header .brand{display:none}
+body:has(:is(#home,#profile,#quiz,#result).active) .diagnosis-name{display:block}
 #resultBackdrop{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:#091524}
 #resultBackdrop img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 #resultBackdrop:after{z-index:2;content:"";position:absolute;inset:0;background:#07132666}
-body:has(#resultBackdrop:not([hidden])) #result .section{background:rgba(10,22,38,.84)}
-body:has(#resultBackdrop:not([hidden])) #result .result-card{background:rgba(10,22,38,.78)}
+body:has(#resultBackdrop:not([hidden])) #result .section{background:rgba(10,22,38,.81)}
+body:has(#resultBackdrop:not([hidden])) #result .result-card{background:rgba(10,22,38,.75)}
 
 /* Center the card independently of the header and the hint below it. */
 body:has(#quiz.active) header{
@@ -188,7 +188,7 @@ body:has(#quiz.active) #quizPhotos img.current{opacity:.76}
 #resultBackdrop{background:var(--bg);height:100dvh}
 #resultBackdrop .fade-pair{position:absolute;inset:0;isolation:isolate}
 #resultBackdrop img{mix-blend-mode:plus-lighter}
-#resultBackdrop:after{background:rgba(7,19,38,.22)}
+#resultBackdrop:after{background:rgba(7,19,38,.17)}
 body:has(#resultBackdrop:not([hidden])) #result .venue{background:rgba(10,22,38,.80)}
 #result .result-seal,#result .venue-logo{filter:url(#arrows-gold-alpha)}
 #result .venue-logo{margin:12px auto 16px}
@@ -213,6 +213,12 @@ body:has(#resultBackdrop:not([hidden])) #result .venue{background:rgba(10,22,38,
  @keyframes glint{0%{opacity:0;left:calc(50% + var(--dx)*.26);top:calc(50% + var(--dy)*.26);transform:scale(.4)}24%{opacity:1}100%{opacity:0;left:calc(50% + var(--dx)*.53);top:calc(50% + var(--dy)*.53);transform:rotate(100deg)}}
 }
 @media(prefers-reduced-motion:reduce){#quiz #progress{transition:none}}
+.store-feedback{margin:16px 0;min-width:0}
+.store-feedback a{display:inline-block;padding:10px 2px;color:#f2d59b;text-underline-offset:4px}
+.review-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.review-strip article{flex:0 0 90%;min-width:0;scroll-snap-align:start;text-align:left;padding:16px;background:#091524bb;border:1px solid #e4c28755;border-radius:14px;overflow-wrap:anywhere}
+.review-strip p{white-space:pre-line}
+.review-stars{background:linear-gradient(90deg,#ffd477 var(--rating),#77808c var(--rating));background-clip:text;-webkit-background-clip:text;color:transparent}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -306,10 +312,10 @@ function announce(){
  if(!soundOn||document.hidden)return;
  if(cueBuffer){
   const src=bellContext.createBufferSource(),gain=bellContext.createGain();
-  src.buffer=cueBuffer;gain.gain.value=.55;src.connect(gain);gain.connect(bellContext.destination);
+  src.buffer=cueBuffer;gain.gain.value=.26;src.connect(gain);gain.connect(bellContext.destination);
   cueSource=src;src.start();return;
  }
- try{const audio=$('cue');audio.volume=.55;audio.currentTime=0;audio.play()?.catch(()=>{});}catch{}
+ try{const audio=$('cue');audio.volume=.26;audio.currentTime=0;audio.play()?.catch(()=>{});}catch{}
 }
 function stopCue(){if(cueSource){try{cueSource.stop()}catch{}cueSource=null}const audio=$('cue');if(audio.pause){audio.pause();audio.currentTime=0;}}
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').setAttribute('aria-pressed',String(soundOn));$('sound').textContent=soundOn?'♪ 音 ON':'♪ 音 OFF';if(!soundOn){stopCue();muteBells();}else{ping(0);primeCue()}soundtrack(musicPage);};
@@ -408,7 +414,7 @@ function renderQuestion(){const i=state.index;
  }
  questionPhoto(i);if(i>=21&&!state.questions[i])state.questions[i]=adaptiveQuestion(i,state.questions,state.answers);const q=state.questions[i];$('soundHint').hidden=i!==23;$('usualHint').hidden=i===23;$('counter').textContent=`${i+1} / 24`;$('progress').style.width=`${(i+1)/24*100}%`;$('phase').textContent=i<12?'PERSONALITY':i<21?'LIFESTYLE':'YOUR STYLE';$('qLabel').textContent=`QUESTION ${String(i+1).padStart(2,'0')}`;$('question').textContent=q.text;$('back').textContent=i===0?'← プロフィール':'← 戻る';$('next').textContent=i===23?'結果を見る　→':'次の質問　→';$('scale').innerHTML=[3,2,1,0,-1,-2,-3].map(v=>`<button type="button" data-v="${v}" aria-label="${labels[v]}" aria-pressed="${state.answers[i]===v}"><span class="circle" style="--d:${24+Math.abs(v)*6}px;--c:${v>0?'#83c5b2':v<0?'#c3979a':'#9aa6a5'}">${state.answers[i]===v?'✓':''}</span></button>`).join('');$('scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.v)));$('answerText').textContent=labels[state.answers[i]]||'回答を選んでください';$('next').disabled=state.answers[i]===undefined;}
 function choose(v){ping(v);const i=state.index;
- if(i===23&&state.answers[i]===undefined){ping(1,.095,.54);ping(3,.19,.46)}if(state.answers[i]!==v){state.answers[i]=v;state.answers.length=i+1;state.questions.length=Math.max(21,i+1);}renderQuestion();}
+ if(i===23&&state.answers[i]===undefined){ping(1,.095,.54);ping(3,.19,.46);ping(2,.29,.24)}if(state.answers[i]!==v){state.answers[i]=v;state.answers.length=i+1;state.questions.length=Math.max(21,i+1);}renderQuestion();}
 $('next').onclick=()=>{if(state.answers[state.index]===undefined)return;if(state.index===23){state.result=calculate(state.questions,state.answers);revealResult();}else{state.index++;renderQuestion();$('question').focus({preventScroll:true});}};
 $('back').onclick=()=>{if(state.index===0)show('profile');else{state.index--;renderQuestion();}};
 $('start').onclick=()=>{sceneOrder.length=0;show('profile')};$('begin').onclick=begin;$('topBtn').onclick=()=>{if(document.querySelector('#quiz.active')&&!confirm('診断を中断してトップへ戻りますか？'))return;show('home');};$('retry').onclick=()=>{sceneOrder.length=0;state.answers=[];state.questions=[];state.index=0;show('profile');};
@@ -701,10 +707,26 @@ function venueCard(r,game){
   ME:`気分を変えたくなったら、同じ店に${others}もあります。自分のタイミングで卓を変えて、どのゲームでいちばん時間を忘れるか、比べてみてください。`,
   MR:`${others}も楽しめるお店ですが、今日は${game}ひと筋、という過ごし方も大歓迎。自分のペースで一局ずつ向き合える、お気に入りの場所になりそうです。`
  }[r.code.slice(2)];
- return `<section class="section venue"><h3>あなたにおすすめのお店</h3><div class="venue-logo" role="img" aria-label="Arrows CASINO &amp; POKER"></div><p>${scene}</p><p>${welcome}</p><p>${invitation}</p>${venueAction()}</section>`;
+ return `<section class="section venue"><h3>あなたにおすすめのお店</h3><div class="venue-logo" role="img" aria-label="Arrows CASINO &amp; POKER"></div><p>${scene}</p><p>${welcome}</p><p>${invitation}</p>${reviewPanel()}${venueAction()}</section>`;
 }
 // Set this to the published store page when it is ready.
 const venuePage='';
+// Only publish authorized contributions. Never infer the Google total from a selection.
+const storeFeedback={summary:null,entries:[]};
+const mapsSearch='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('CASINO Arrows 小倉店 北九州市小倉北区堺町1-9-20 ナカノビル3F');
+function reviewPanel(){
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const stars=n=>'<span class="review-stars" aria-hidden="true" style="--rating:'+n*20+'%">★★★★★</span> '+n+' / 5';
+ const {summary:m,entries}=storeFeedback;
+ const total=m&&m.rating>0&&m.rating<=5&&Number.isInteger(m.count)&&m.count>0&&m.date
+  ?`<p>Google マップの総合評価　${stars(Number(m.rating))}<br>口コミ ${m.count.toLocaleString('ja-JP')} 件（${esc(m.date)}時点）</p>`:'';
+ const cards=entries.filter(r=>r.author&&r.text&&Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5).map(r=>{
+  const link=/^https:\/\/(?:www\.google\.com\/maps\/|maps\.app\.goo\.gl\/)/.test(r.url)
+   ?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Google マップの元の投稿</a>`:'';
+  return `<article><strong>${esc(r.author)}</strong><div>${stars(r.rating)}</div><p>${esc(r.text)}</p>${link}</article>`;
+ }).join('');
+ return `<div class="store-feedback">${total}${cards?'<h4>お客様の声</h4><div class="review-strip" role="region" aria-label="掲載許可をいただいた感想" tabindex="0">'+cards+'</div>':''}<a href="${mapsSearch}" target="_blank" rel="noopener noreferrer">Google マップで口コミを見る ↗</a></div>`;
+}
 function venueAction(){
  const label='ちょっと気になるかも';
  return venuePage
@@ -745,6 +767,7 @@ const scores={
  result:[68,[[46,57,62,65,69],[43,58,62,65,69],[39,55,58,62,65],[41,55,57,62,63]]]
 };
 let musicPage='home',band=null;
+function jazzLevel(count){return Math.min(12,Math.floor(count/2))}
 function soundtrack(page){
  musicPage=page;
  const target=soundOn&&!document.hidden?page:'home';
@@ -793,13 +816,32 @@ function soundtrack(page){
   while(next<ctx.currentTime+.32){
    const bar=Math.floor(step/4),b=step%4,t=next;
    const [bass,...chord]=chords[bar%chords.length];
+   // Read progress on each beat, keeping the same clock and chord progression.
+   const level=fast?jazzLevel(state.answers.length):0;
    if(b===0||b===2)key(bass+(b?7:0),t,.052,beat*2.4);
-   if(!b||(fast&&b===2))chord.forEach((n,j)=>key(n,t+j*.018+(b?beat*.62:0),.017,beat*(fast?2:4)));
+   if(!b||(level>=2&&b===2))chord.forEach((n,j)=>key(n,t+j*.018+(b?beat*.62:0),.017,beat*(level>=2?2:4)));
    if(b===1||b===3){
     const n=chord[(bar+b)%4]+12;
     if((bar+b)%5)key(n,t+beat*.16,.019,beat*1.7);
-    if(fast&&b===3)key(chord[2]+12,t+beat*.67,.013,beat);
+    if(level>=2&&b===3)key(chord[2]+12,t+beat*.67,.013,beat);
    }
+   // Rounded low drum, with no noise bursts or sharp transients.
+   if(level>=1&&!(b%2))tone(74,t,.022,.34);
+   if(level>=3&&(b===1||(level>=6&&b===3))){
+    const hz=440*2**((chord[(bar+b+1)%4]-69)/12);
+    [1,.46,.24,.09].forEach((v,j)=>{
+     const o=ctx.createOscillator();o.frequency.value=hz*(j+1);
+     voice(o,t+beat*.1,.014*v,beat*2.7,.095);
+    });
+   }
+   if(level>=4&&b===3)key(bass+10,t,.024,beat);
+   if(level>=5&&b===1)key(chord[1],t+beat*.66,.014,beat);
+   if(level>=7&&b===1)key(bass+4,t,.023,beat);
+   if(level>=8&&b===0)key(chord[3]+12,t+beat*.65,.012,beat*1.5);
+   if(level>=9&&b===2)key(chord[1]+12,t+beat*.33,.013,beat);
+   if(level>=10&&b===3)tone(82,t+beat*.62,.015,.25);
+   if(level>=11&&b===0)key(chord[0]+12,t,.014,beat*2);
+   if(level>=12&&b===2)key(chord[3]+12,t+beat*.68,.014,beat);
    next+=beat;step++;
   }
  }
