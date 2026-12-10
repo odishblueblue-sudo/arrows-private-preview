@@ -756,13 +756,36 @@ function soundtrack(page){
  function rustle(t,v,d){
   const src=ctx.createBufferSource();src.buffer=noiseBuffer;voice(src,t,v,d,.002);
  }
+ function chipTick(at,level){
+  // Short, bright plastic contacts with a quieter rebound.
+  const src=ctx.createBufferSource(),hp=ctx.createBiquadFilter();
+  src.buffer=noiseBuffer;hp.type='highpass';hp.frequency.value=3100;hp.Q.value=.45;
+  src.connect(hp);
+  const env=ctx.createGain();
+  env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(level,at+.0006);
+  env.gain.exponentialRampToValueAtTime(.00001,at+.029);
+  hp.connect(env);env.connect(bus);src.start(at,Math.random()*.18,.032);
+  tone(2800+Math.random()*1350,at,level*.23,.024);
+ }
+ function glass(at,hz){
+  // Slightly detuned resonances leave a soft ringing tail.
+  tone(hz,at,.015,1.65);tone(hz+3,at,.006,1.34);
+  tone(hz*1.53,at,.006,.76);tone(hz*2.28,at,.003,.32);
+  rustle(at,.012,.035);
+ }
  function table(bar,t){
-  if(bar%4===0)for(let j=0;j<5;j++){
-   const at=t+j*.076+Math.random()*.025;
-   rustle(at,.026,.039);tone(1370+Math.random()*330,at,.013,.052);
+  if(bar%4===0){
+   for(let group=0;group<3;group++){
+    let at=t+group*.235;
+    for(let j=0;j<4;j++){
+     const level=(.019+Math.random()*.015)*(1-j*.12);
+     chipTick(at,level);chipTick(at+.009+Math.random()*.006,level*.44);
+     at+=.029+Math.random()*.018;
+    }
+   }
   }
   if(bar%4===1)for(let j=0;j<13;j++)rustle(t+j*.025,.012,.066);
-  if(bar%4===3){tone(1840,t,.009,.65);tone(2740,t+.09,.005,.4)}
+  if(bar%2===1)glass(t+(bar%4===1 ? .74:.09),bar%4===1?1976:1760);
  }
  const [bpm,chords]=scores[target],beat=60/bpm,fast=target==='quiz';
  let step=0,next=now+(target==='result'?.65:.04);
