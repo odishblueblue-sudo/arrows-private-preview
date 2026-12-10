@@ -763,11 +763,12 @@ function muteBells(){for(const osc of voices){try{osc.stop()}catch{}}voices.clea
 // Original arrangements, synthesized locally. Each row contains bass and chord tones.
 const scores={
  profile:[88,[[41,57,60,64,67],[38,53,57,60,64],[43,58,62,65,69],[36,58,62,64,69]]],
- quiz:[112,[[40,55,59,62,66],[45,55,61,64,69],[38,53,57,60,64],[43,53,59,62,69],[36,52,55,59,62],[45,55,60,64,67],[38,53,57,60,64],[43,53,59,64,69]]],
+ quiz:[76,[[40,55,59,62,66],[45,55,61,64,69],[38,53,57,60,64],[43,53,59,62,69],[36,52,55,59,62],[45,55,60,64,67],[38,53,57,60,64],[43,53,59,64,69]]],
  result:[68,[[46,57,62,65,69],[43,58,62,65,69],[39,55,58,62,65],[41,55,57,62,63]]]
 };
 let musicPage='home',band=null;
-function jazzLevel(count){return Math.min(12,Math.floor(count/2))}
+const quizTempos=[76,84,94,104,116,128];
+function jazzLevel(index){return Math.min(5,Math.floor(index/4))}
 function soundtrack(page){
  musicPage=page;
  const target=soundOn&&!document.hidden?page:'home';
@@ -809,39 +810,57 @@ function soundtrack(page){
   [60,64,67,71,74,79,83,86].forEach((n,i)=>key(n,now+i*.104,.018+i*.007,.52));
   return;
  }
- const [bpm,chords]=scores[target],beat=60/bpm,fast=target==='quiz';
+ const [bpm,chords]=scores[target],fast=target==='quiz';
+ let tempo=fast?quizTempos[jazzLevel(state.index||0)]:bpm;
+ function reed(n,t,d){
+  const hz=440*2**((n-69)/12);
+  [1,.48,.25,.10].forEach((v,j)=>{
+   const o=ctx.createOscillator();o.frequency.value=hz*(j+1);
+   voice(o,t,.016*v,d,.085);
+  });
+ }
+ function vibes(n,t,d){
+  const hz=440*2**((n-69)/12);
+  tone(hz,t,.014,d);tone(hz*4.01,t,.0016,d*.28);
+ }
  let step=0,next=now+(target==='result'?.65:.04);
  function schedule(){
   if(next<ctx.currentTime)next=ctx.currentTime+.02;
   while(next<ctx.currentTime+.32){
    const bar=Math.floor(step/4),b=step%4,t=next;
    const [bass,...chord]=chords[bar%chords.length];
-   // Read progress on each beat, keeping the same clock and chord progression.
-   const level=fast?jazzLevel(state.answers.length):0;
-   if(b===0||b===2)key(bass+(b?7:0),t,.052,beat*2.4);
-   if(!b||(level>=2&&b===2))chord.forEach((n,j)=>key(n,t+j*.018+(b?beat*.62:0),.017,beat*(level>=2?2:4)));
-   if(b===1||b===3){
-    const n=chord[(bar+b)%4]+12;
-    if((bar+b)%5)key(n,t+beat*.16,.019,beat*1.7);
-    if(level>=2&&b===3)key(chord[2]+12,t+beat*.67,.013,beat);
+   // Glide on the existing beat clock, including when moving back.
+   const level=fast?jazzLevel(state.index||0):0;
+   if(fast)tempo+=Math.max(-3,Math.min(3,quizTempos[level]-tempo));
+   const beat=60/tempo;
+   if(!fast){
+    if(b===0||b===2)key(bass+(b?7:0),t,.052,beat*2.4);
+    if(!b)chord.forEach((n,j)=>key(n,t+j*.018,.017,beat*4));
+    if((b===1||b===3)&&(bar+b)%5)key(chord[(bar+b)%4]+12,t+beat*.16,.019,beat*1.7);
+   }else{
+    // Sparse opening, then bass, swing pulse, reed lead, walking bass and mallets.
+    if(!b){
+     key(chord[0],t,.026,beat*3.6);
+     key(chord[2],t+.035,.023,beat*3.4);
+     if(level>=1)key(chord[1],t+.018,.016,beat*3);
+    }
+    if(b===2)key(chord[(bar+3)%4]+12,t,.023,beat*2.1);
+    if(level>=1&&!(b%2))key(bass+(b?7:0),t,.052,beat*2.4);
+    if(level>=2){
+     if(!(b%2))tone(73,t,.024,.36);
+     if(b===1||b===3)key(chord[b],t+beat*.66,.018,beat*1.2);
+    }
+    if(level>=3&&(b===1||(level>=4&&b===3)))reed(chord[(bar+b)%4]+12,t,beat*2.6);
+    if(level>=4){
+     if(b===1)key(chord[0]-12,t,.036,beat*1.6);
+     if(b===3)key(chords[(bar+1)%chords.length][0]-1,t,.036,beat*1.6);
+     if(b===2)key(chord[1],t+beat*.66,.016,beat);
+    }
+    if(level===5){
+     if(!b||b===2)vibes(chord[(bar+b+1)%4]+12,t+beat*.66,beat*2.3);
+     if(b===3){tone(82,t+beat*.66,.014,.24);key(chord[0],t,.015,beat);}
+    }
    }
-   // Rounded low drum, with no noise bursts or sharp transients.
-   if(level>=1&&!(b%2))tone(74,t,.022,.34);
-   if(level>=3&&(b===1||(level>=6&&b===3))){
-    const hz=440*2**((chord[(bar+b+1)%4]-69)/12);
-    [1,.46,.24,.09].forEach((v,j)=>{
-     const o=ctx.createOscillator();o.frequency.value=hz*(j+1);
-     voice(o,t+beat*.1,.014*v,beat*2.7,.095);
-    });
-   }
-   if(level>=4&&b===3)key(bass+10,t,.024,beat);
-   if(level>=5&&b===1)key(chord[1],t+beat*.66,.014,beat);
-   if(level>=7&&b===1)key(bass+4,t,.023,beat);
-   if(level>=8&&b===0)key(chord[3]+12,t+beat*.65,.012,beat*1.5);
-   if(level>=9&&b===2)key(chord[1]+12,t+beat*.33,.013,beat);
-   if(level>=10&&b===3)tone(82,t+beat*.62,.015,.25);
-   if(level>=11&&b===0)key(chord[0]+12,t,.014,beat*2);
-   if(level>=12&&b===2)key(chord[3]+12,t+beat*.68,.014,beat);
    next+=beat;step++;
   }
  }
