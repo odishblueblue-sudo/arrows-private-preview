@@ -219,6 +219,15 @@ body:has(#resultBackdrop:not([hidden])) #result .venue{background:rgba(10,22,38,
 .review-strip article{flex:0 0 90%;min-width:0;scroll-snap-align:start;text-align:left;padding:16px;background:#091524bb;border:1px solid #e4c28755;border-radius:14px;overflow-wrap:anywhere}
 .review-strip p{white-space:pre-line}
 .review-stars{background:linear-gradient(90deg,#ffd477 var(--rating),#77808c var(--rating));background-clip:text;-webkit-background-clip:text;color:transparent}
+
+#result .share-row{margin:16px 0 0;gap:6px}
+#result .actions{margin-top:8px}
+#result .share-row button,#result #retry{min-height:46px}
+#result .toast:empty{min-height:0}
+#result .toast:not(:empty){margin-top:6px}
+#result>.fine{margin:14px 0 0}
+body:has(#result.active) main{padding-bottom:0}
+body:has(#result.active) footer{padding-top:8px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
