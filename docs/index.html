@@ -430,6 +430,17 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
  #resultExtras .sub-row>span:first-child{white-space:normal}
  #resultExtras .sub-code{display:inline-block}
 }
+</style><style>#resultExtras .type-grid{grid-template-columns:minmax(0,1fr);gap:3px}
+#resultExtras .family{padding:0 6px}
+#resultExtras .family summary{min-height:34px;gap:6px}
+#resultExtras .family summary img{width:27px;height:27px}
+#resultExtras .family summary>span{flex:1;display:flex;align-items:baseline;gap:5px}
+#resultExtras .family-code{margin:0}
+#resultExtras .family summary small{margin-left:auto}
+#resultExtras .family summary:after{margin-left:3px}
+#resultExtras .genre-heading b{font-size:13px;font-variant-numeric:tabular-nums}
+#resultExtras .genre-description{margin:0;font-size:clamp(11px,3vw,13px);line-height:1.45}
+#resultExtras .rate{height:0;padding:0;margin:5px 0 7px}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -1487,9 +1498,9 @@ function resultOverview(r){
   const rate=pct(sum(g.codes.map(family)));
   const cards=g.codes.map(code=>{
    const t=TYPES[code],mine=code===r.code;
-   return '<details class="family'+(mine?' mine':'')+'" '+(mine?'open':'')+'><summary><img loading="lazy" alt="" src="'+portraitSrc(code,state.g,state.a)+'"><span>'+t[0]+'<em class="family-code">'+code+'</em><small>'+(mine?'あなた · ':'')+pct(family(code))+'</small></span></summary>'+t[7].map((sub,j)=>'<div class="sub-row"><span>'+((mine&&r.sub===j)?'<b>'+sub+'</b>':sub)+'<small class="sub-code">'+identity({code,sub:j}).code+'</small></span><span>'+subtypeNotes[code][j]+'</span><strong>'+pct(counts[code][j])+'</strong></div>').join('')+'</details>';
+   return '<details class="family'+(mine?' mine':'')+'"><summary><img loading="lazy" alt="" src="'+portraitSrc(code,state.g,state.a)+'"><span>'+t[0]+'<em class="family-code">'+code+'</em><small>'+(mine?'あなた · ':'')+pct(family(code))+'</small></span></summary>'+t[7].map((sub,j)=>'<div class="sub-row"><span>'+((mine&&r.sub===j)?'<b>'+sub+'</b>':sub)+'<small class="sub-code">'+identity({code,sub:j}).code+'</small></span><span>'+subtypeNotes[code][j]+'</span><strong>'+pct(counts[code][j])+'</strong></div>').join('')+'</details>';
   }).join('');
-  return '<section class="genre-box" style="--genre:'+g.color+'"><div class="genre-heading"><h3>'+g.name+'</h3><p>'+g.style+'</p></div><div class="rate"><span>ジャンルの出現率</span><b>'+rate+'</b><i style="background:'+g.color+';width:'+(statsSnapshot?rate:'0%')+'"></i></div><div class="type-grid">'+cards+'</div></section>';
+  return '<section class="genre-box" style="--genre:'+g.color+'"><div class="genre-heading"><h3>'+g.name+'</h3><b>'+rate+'</b></div><p class="genre-description">'+g.style+'</p><div class="rate" aria-hidden="true"><i style="background:'+g.color+';width:'+(statsSnapshot?rate:'0%')+'"></i></div><div class="type-grid">'+cards+'</div></section>';
  }).join('');
  return groups+'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>';
 }
