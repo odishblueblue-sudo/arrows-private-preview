@@ -441,6 +441,12 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 #resultExtras .genre-heading b{font-size:13px;font-variant-numeric:tabular-nums}
 #resultExtras .genre-description{margin:0;font-size:clamp(11px,3vw,13px);line-height:1.45}
 #resultExtras .rate{height:0;padding:0;margin:5px 0 7px}
+</style><style>#resultExtras .family .sub-row{grid-template-columns:max-content minmax(0,1fr) max-content}
+#resultExtras .sub-row>span,#resultExtras .sub-row>strong{width:max-content;max-width:100%;justify-self:start}
+#resultExtras .sub-row>span:nth-child(2){max-width:none}
+#resultExtras .sub-row.stacked{grid-template-columns:minmax(0,1fr) max-content;row-gap:2px}
+#resultExtras .sub-row.stacked>strong{grid-area:1/2}
+#resultExtras .sub-row.stacked>span:nth-child(2){grid-area:2/1/3/-1;justify-self:center;max-width:100%;text-align:center}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -1504,10 +1510,23 @@ function resultOverview(r){
  }).join('');
  return groups+'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>';
 }
+function fitSubtypeRows(){
+ const rows=document.querySelectorAll('#resultExtras:not([hidden]) details[open] .sub-row');
+ const layout=Array.from(rows,row=>{
+  const style=getComputedStyle(row);
+  const inset=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+  const needed=Array.from(row.children,cell=>cell.offsetWidth).reduce((a,b)=>a+b,0);
+  return [row,needed+2*parseFloat(style.columnGap)+inset+1>row.clientWidth];
+ });
+ for(const [row,stacked] of layout)row.classList.toggle('stacked',stacked);
+}
+window.addEventListener('resize',fitSubtypeRows);
+document.fonts?.addEventListener('loadingdone',fitSubtypeRows);
 function bindResultPages(r){
  const hero=$('resultContent').querySelector('.result-card');
  hero.insertAdjacentHTML('afterend','<div id="resultExtras" hidden></div>');
  const extra=$('resultExtras');
+ extra.addEventListener('toggle',fitSubtypeRows,true);
  const makeArrow=(label,back)=>{
   const button=document.createElement('button');
   button.type='button';button.className='card-arrow'+(back?' back':'');
@@ -1534,6 +1553,7 @@ function bindResultPages(r){
     const focused=document.activeElement===prev;
     extra.innerHTML=resultOverview(r);extra.prepend(prev);
     extra.querySelectorAll('details').forEach((d,i)=>{d.open=open[i]});
+    fitSubtypeRows();
     if(focused)prev.focus({preventScroll:true});
    });
   }
