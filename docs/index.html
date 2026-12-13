@@ -408,13 +408,19 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 #quiz .scale-label>:last-child{grid-column:7}
 #quiz .circle{box-sizing:border-box;inline-size:min(var(--d),100%);block-size:auto;aspect-ratio:1;min-block-size:0;line-height:1}
 #quiz .scale button{grid-template: minmax(0,1fr) / minmax(0,1fr)}
-.venue-invite{position:relative;display:grid;align-items:center;isolation:isolate;width:min(100%,430px);min-height:54px;margin:7px auto 2px}.venue-invite:has(.venue-guide){--guide-h:clamp(132px,34vw,166px);align-items:center;box-sizing:border-box}
-.venue-invite .venue-link{position:relative;overflow:hidden;width:100%;min-height:48px;animation:pressed-gold 1.8s ease-in-out infinite alternate}
+.venue-invite{position:relative;display:grid;align-items:center;isolation:isolate;width:min(100%,430px);min-height:54px;margin:7px auto 2px}.venue-invite .venue-link{position:relative;overflow:hidden;width:100%;min-height:48px;animation:pressed-gold 1.8s ease-in-out infinite alternate}
 .venue-invite .venue-link::after{content:'';position:absolute;inset:-40% -65%;pointer-events:none;background:linear-gradient(108deg,transparent 40%,#fff8cd96 49%,transparent 58%);animation:button-sheen 2.6s ease-in-out infinite}
-.venue-guide{display:block;height:var(--guide-h);width:auto;position:absolute;top:calc(50% - 24px - var(--guide-h)*.69);left:0;z-index:1;pointer-events:none}.venue-guide+.venue-link{padding-inline:16px;text-align:center}
+.venue-anchor{position:relative;width:100%;max-width:390px;margin:16px auto 8px}
+#result .venue-anchor .venue-link{margin:0;padding-inline:16px;text-align:center}
+.venue-guide{display:block;position:absolute;z-index:1;pointer-events:none;left:-15px;width:auto;height:auto;max-width:35%;max-height:clamp(128px,34vw,166px);top:50%;transform:translateY(-50%)}
+.venue-guide.floor{transform:translateY(-47%)}
+.venue-guide.lean{top:0;transform:translateY(-36%)}
+.venue-guide.sitting{top:0;transform:translateY(-65%)}
+.venue-guide.atop{top:1px;transform:translateY(-99%)}
+.venue-guide.lying{left:0;top:2px;max-width:50%;max-height:100px;transform:translateY(-86%)}
 @media(prefers-reduced-motion:reduce){.venue-invite .venue-link,.venue-invite .venue-link::after{animation:none}}
 </style><style>
-.venue-invite:has(.venue-guide.standing){width:calc(min(100%,430px) - clamp(60px,17vw,82px))}.venue-guide.standing{left:calc(0px - clamp(60px,17vw,82px)/2);top:50%;transform:translateY(-50%)}
+.venue-invite.compact{width:calc(min(100%,430px) - clamp(60px,17vw,82px))}
 
 </style><style>
 #result.active .result-card.reveal-finished,#result.active .reveal-finished #avatar{animation:none}
@@ -1081,14 +1087,19 @@ function reviewPanel(){
  }).join('');
  return `<div class="store-feedback">${total}${cards?'<h4>お客様の声</h4><div class="review-strip" role="region" aria-label="掲載許可をいただいた感想" tabindex="0">'+cards+'</div>':''}<a href="${mapsSearch}" target="_blank" rel="noopener noreferrer">Google マップで口コミを見る ↗</a></div>`;
 }
+const venuePoses={
+ ACSE:'standing',ACSR:'floor',ACME:'lean',ACMR:'sitting',
+ ABSE:'lean',ABSR:'sitting',ABME:'sitting',ABMR:'floor',
+ ICSE:'standing',ICSR:'atop',ICME:'lying',ICMR:'lying',
+ IBSE:'atop',IBSR:'floor',IBME:'standing',IBMR:'lean'
+};
 function venueAction(r){
  const profile=state.g+(state.a<3?0:3);
- const approved=profile===0 && r.code==='ABME';
- const src=approved?'researcher-list-seated.webp':'venue-guides/'+profile+'/'+r.code+'.webp';
- const seated=approved || r.code.endsWith('R');
- const art='<img class="venue-guide '+(seated?'seated':'standing')+'" src="'+src+'" alt="'+TYPES[r.code][0]+'の全身イラスト">';
+ const compact=r.code.endsWith('E')&&!(profile===0&&r.code==='ABME');
+ const src='venue-guides/'+profile+'/'+r.code+'.webp?v=poses2';
+ const art='<img class="venue-guide '+venuePoses[r.code]+'" src="'+src+'" alt="">';
  const action=venuePage?'<a class="primary venue-link" href="'+venuePage+'">気になる！</a>':'<button type="button" class="primary venue-link" aria-controls="venueStatus">気になる！</button>';
- return '<div class="venue-invite">'+art+action+'</div><small id="venueStatus" role="status"></small>';
+ return '<div class="venue-invite'+(compact?' compact':'')+'"><div class="venue-anchor">'+action+art+'</div></div><small id="venueStatus" role="status"></small>';
 }
 function bindVenueAction(){
  if(!venuePage)document.querySelector('.venue-invite button').onclick=()=>{$('venueStatus').textContent='店舗紹介ページは準備中です';};
