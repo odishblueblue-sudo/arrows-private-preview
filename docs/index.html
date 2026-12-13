@@ -1090,13 +1090,13 @@ function reviewPanel(){
 const venuePoses={
  ACSE:'standing',ACSR:'floor',ACME:'lean',ACMR:'sitting',
  ABSE:'lean',ABSR:'sitting',ABME:'sitting',ABMR:'floor',
- ICSE:'standing',ICSR:'atop',ICME:'lying',ICMR:'lying',
- IBSE:'atop',IBSR:'floor',IBME:'standing',IBMR:'lean'
+ ICSE:'standing',ICSR:'sitting',ICME:'lying',ICMR:'lying',
+ IBSE:'standing',IBSR:'floor',IBME:'standing',IBMR:'lean'
 };
 function venueAction(r){
  const profile=state.g+(state.a<3?0:3);
  const compact=r.code.endsWith('E')&&!(profile===0&&r.code==='ABME');
- const src='venue-guides/'+profile+'/'+r.code+'.webp?v=poses2';
+ const src='venue-guides/'+profile+'/'+r.code+'.webp?v='+(['IBSE','ICSR'].includes(r.code)?'poses3':'poses2');
  const art='<img class="venue-guide '+venuePoses[r.code]+'" src="'+src+'" alt="">';
  const action=venuePage?'<a class="primary venue-link" href="'+venuePage+'">気になる！</a>':'<button type="button" class="primary venue-link" aria-controls="venueStatus">気になる！</button>';
  return '<div class="venue-invite'+(compact?' compact':'')+'"><div class="venue-anchor">'+action+art+'</div></div><small id="venueStatus" role="status"></small>';
