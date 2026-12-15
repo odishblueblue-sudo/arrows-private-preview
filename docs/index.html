@@ -458,9 +458,9 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 </style><style>
 .subtype-key{margin-inline:-8px}
 .subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
-.game-title{display:flex;align-items:center;justify-content:center;gap:5px}
+.game-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title h4{grid-column:2;margin:0}.game-title .game-help{grid-column:3;justify-self:start}
 .game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
-.game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:1px solid #ffe2a780;background:linear-gradient(145deg,#fff6,#edd09a19);box-shadow:inset 0 1px 3px #fffa;backdrop-filter:blur(5px)}
+.game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:1px solid #e4c287a6;background:linear-gradient(145deg,#526276a6,#14273dc9 65%);box-shadow:inset 0 1px 2px #f4dfac55,0 2px 5px #08121d66;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#142635;border:1px solid #b99a66;border-radius:18px}
 #gameRules::backdrop{background:#071220c9}
 #gameRules h2{font-size:20px;margin:0;color:var(--gold)}
@@ -1529,12 +1529,12 @@ $('share').onclick=async()=>{
  try{await navigator.share({title,text,url:publicUrl})}
  catch(e){if(e.name!=='AbortError')await copyResult(message())}
 };
-async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1125;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,900,1125);grad.addColorStop(0,'#294148');grad.addColorStop(1,'#101b24');ctx.fillStyle=grad;ctx.fillRect(0,0,900,1125);ctx.strokeStyle='#e4c287';ctx.lineWidth=3;ctx.strokeRect(27,27,846,1071);ctx.textAlign='center';ctx.fillStyle='#e4c287';ctx.font='bold 25px Georgia';ctx.fillText('CASINO PLAYER TYPE',450,94);const classic=classicArt;
+async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1125;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,900,1125);grad.addColorStop(0,'#294148');grad.addColorStop(1,'#101b24');ctx.fillStyle=grad;ctx.fillRect(0,0,900,1125);ctx.strokeStyle='#e4c287';ctx.lineWidth=3;ctx.strokeRect(27,27,846,1071);ctx.textAlign='center';ctx.fillStyle='#e4c287';ctx.font='bold 32px Georgia';ctx.fillText('CASINO PLAYER TYPE',450,92);const classic=classicArt;
  const url=classic?URL.createObjectURL(new Blob([avatar(r.code,state.g,state.a)],{type:'image/svg+xml;charset=utf-8'})):portraitSrc(r.code,state.g,state.a);
  try{const img=new Image();img.src=url;await img.decode();
- if(classic)ctx.drawImage(img,140,110,620,589);
- else{ctx.save();ctx.beginPath();ctx.arc(450,405,284,0,Math.PI*2);ctx.clip();ctx.drawImage(img,166,121,568,568);ctx.restore();}
- }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 25px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,737,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 66px sans-serif';ctx.fillText(identity(r).name,450,850,790);
+ if(classic)ctx.drawImage(img,95,110,710,675);
+ else{ctx.save();ctx.beginPath();ctx.arc(450,449,333,0,Math.PI*2);ctx.clip();ctx.drawImage(img,117,116,666,666);ctx.restore();}
+ }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 30px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,841,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 72px sans-serif';ctx.fillText(identity(r).name,450,940,790);
  
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
@@ -1547,7 +1547,7 @@ async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=doc
  const pixels=pen.getImageData(0,0,stamp.width,stamp.height),rgba=pixels.data;
  for(let i=0;i<rgba.length;i+=4)rgba[i+3]=1.65*rgba[i]-.5*rgba[i+2]-23;
  pen.putImageData(pixels,0,0);
- ctx.drawImage(stamp,(canvas.width-246)/2,982,246,82);
+ ctx.drawImage(stamp,(canvas.width-264)/2,987,264,88);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
