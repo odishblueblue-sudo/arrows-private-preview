@@ -415,7 +415,7 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 .venue-guide{display:block;position:absolute;z-index:1;pointer-events:none;left:-15px;width:auto;height:auto;max-width:35%;max-height:clamp(128px,34vw,166px);top:50%;transform:translateY(-50%)}
 .venue-guide.floor{transform:translateY(-47%)}
 .venue-guide.lean{top:0;transform:translateY(-36%)}
-.venue-guide.sitting{top:0;transform:translateY(-65%)}
+.venue-guide.sitting{left:8px;top:2px;max-width:min(36%,calc(50% - 48px));transform:translateY(var(--palm-offset))}
 .venue-guide.atop{top:1px;transform:translateY(-99%)}
 .venue-guide.lying{left:0;top:2px;max-width:50%;max-height:100px;transform:translateY(-86%)}
 @media(prefers-reduced-motion:reduce){.venue-invite .venue-link,.venue-invite .venue-link::after{animation:none}}
@@ -1093,11 +1093,20 @@ const venuePoses={
  ICSE:'standing',ICSR:'sitting',ICME:'lying',ICMR:'lying',
  IBSE:'standing',IBSR:'floor',IBME:'standing',IBMR:'lean'
 };
+// Palm underside as a percentage of each seated sprite height, in profile order.
+const seatedPalmY={
+ ABME:[69.8,69,69.3,69.5,69,69],
+ ABSR:[71,71,71,69.5,69.5,69.3],
+ ACMR:[72.4,72.4,72.4,71.7,71.9,71.9],
+ ICSR:[72.6,72.4,74,74.3,74.8,74.8]
+};
 function venueAction(r){
  const profile=state.g+(state.a<3?0:3);
  const compact=r.code.endsWith('E')&&!(profile===0&&r.code==='ABME');
  const src='venue-guides/'+profile+'/'+r.code+'.webp?v='+(['IBSE','ICSR'].includes(r.code)?'poses3':'poses2');
- const art='<img class="venue-guide '+venuePoses[r.code]+'" src="'+src+'" alt="">';
+ const palm=seatedPalmY[r.code]?.[profile];
+ const placement=palm===undefined?'':' style="--palm-offset:-'+palm+'%"';
+ const art='<img class="venue-guide '+venuePoses[r.code]+'"'+placement+' src="'+src+'" alt="">';
  const action=venuePage?'<a class="primary venue-link" href="'+venuePage+'">気になる！</a>':'<button type="button" class="primary venue-link" aria-controls="venueStatus">気になる！</button>';
  return '<div class="venue-invite'+(compact?' compact':'')+'"><div class="venue-anchor">'+action+art+'</div></div><small id="venueStatus" role="status"></small>';
 }
