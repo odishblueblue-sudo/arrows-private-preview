@@ -455,6 +455,20 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 .subtype-key h4{margin:0 0 7px;color:var(--gold)}
 .subtype-key dl{display:grid;grid-template-columns:max-content 1fr;column-gap:12px;row-gap:5px;margin:0;font-size:13px;line-height:1.55}
 .subtype-key dt{font-weight:650}.subtype-key dd{margin:0}
+</style><style>
+.subtype-key{margin-inline:-8px}
+.subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
+.game-title{display:flex;align-items:center;justify-content:center;gap:5px}
+.game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
+.game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:1px solid #ffe2a780;background:linear-gradient(145deg,#fff6,#edd09a19);box-shadow:inset 0 1px 3px #fffa;backdrop-filter:blur(5px)}
+#gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#142635;border:1px solid #b99a66;border-radius:18px}
+#gameRules::backdrop{background:#071220c9}
+#gameRules h2{font-size:20px;margin:0;color:var(--gold)}
+#gameRules ol{padding-left:1.6em;margin:16px 0}
+#gameRules li{margin:10px 0}
+#gameRules li::marker{color:var(--gold);font-weight:bold}
+#gameRules form{text-align:center}
+#gameRules button{min-height:44px;padding:3px 24px;border-radius:24px;border:1px solid #b99a66;background:#233a46;color:#fff}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -1021,7 +1035,7 @@ function gameCard(r,game){
     ]
   ]
 }[game];
- return `<section class="section game-card"><div class="kicker">YOUR GAME</div><h3>あなたにおすすめのゲーム</h3><h4>${game}</h4><div class="kicker">${en}</div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
+ return `<section class="section game-card"><div class="kicker">YOUR GAME</div><h3>あなたにおすすめのゲーム</h3><div class="game-title"><h4>${game}</h4><button class="game-help" type="button" data-game="${game}" aria-haspopup="dialog" aria-controls="gameRules" aria-label="${game}のルールを見る">?</button></div><div class="kicker">${en}</div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
 }
 
 // English initials identify the three variants within each basic type.
@@ -1490,7 +1504,7 @@ function bindResultPages(r){
  display(0);
 }
 
-function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section"><h3>カジノプレイヤー属性</h3>${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>コード末尾のD・S・Eの意味</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindResultPages(r);bindMatches();bindVenueAction();$('toast').textContent='';}
+function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section"><h3>カジノプレイヤー属性</h3>${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindResultPages(r);bindMatches();bindVenueAction();$('toast').textContent='';}
 const publicUrl='https://odishblueblue-sudo.github.io/arrows-private-preview/';
 function shareText(){return `私のカジノプレイヤータイプは「${identity(state.result).name}」でした！\n\nあなたはどんなカジノプレイヤー？\nCASINO PLAYER TYPEで診断してみよう。`;}
 const message=()=>shareText()+'\n\n'+publicUrl;
@@ -1520,8 +1534,8 @@ async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=doc
  try{const img=new Image();img.src=url;await img.decode();
  if(classic)ctx.drawImage(img,140,110,620,589);
  else{ctx.save();ctx.beginPath();ctx.arc(450,405,284,0,Math.PI*2);ctx.clip();ctx.drawImage(img,166,121,568,568);ctx.restore();}
- }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 25px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,737,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 66px sans-serif';ctx.fillText(identity(r).name,450,850,790);ctx.fillStyle='#e1ded7';ctx.font='19px sans-serif';
- ctx.fillText('娯楽用性格診断・勝率や能力を示すものではありません',450,920,790);
+ }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 25px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,737,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 66px sans-serif';ctx.fillText(identity(r).name,450,850,790);
+ 
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
  logo.src=css.match(/url\(["']?([^"')]+)/)[1];
@@ -1533,7 +1547,7 @@ async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=doc
  const pixels=pen.getImageData(0,0,stamp.width,stamp.height),rgba=pixels.data;
  for(let i=0;i<rgba.length;i+=4)rgba[i+3]=1.65*rgba[i]-.5*rgba[i+2]-23;
  pen.putImageData(pixels,0,0);
- ctx.drawImage(stamp,578,982,246,82);
+ ctx.drawImage(stamp,(canvas.width-246)/2,982,246,82);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
@@ -1597,4 +1611,37 @@ if(statsEndpoint && location.origin==='https://odishblueblue-sudo.github.io'){
  try{if(Object.keys(localStorage).some(k=>k.startsWith(statsPrefix)))flushStats()}catch{}
 }
 startOpeningMusic();
+</script><dialog id="gameRules" aria-labelledby="rulesTitle"><h2 id="rulesTitle" tabindex="-1"></h2><ol></ol><form method="dialog"><button>閉じる</button></form></dialog>
+<script>
+const gameSteps={
+ 'ポーカー':[
+ 'テキサスホールデムでは、最初に指定された2人がブラインド（強制ベット）を置き、全員に手札が2枚ずつ配られます。',
+ '自分だけが手札を確認します。順番が来たら、賭け額を合わせる、上げる、または降りるかを決めます。',
+ '中央に共通カードが3枚、次に1枚、最後にもう1枚開きます。開くたびにベットの順番があり、その回に誰も賭けていなければチェックして次の人に回せます。',
+ '最後まで残った人が手札を公開。手札2枚と共通カード5枚から作る最強の5枚で比べ、勝者が場のチップを獲得します。同じ強さなら山分け。途中で全員が降りて1人だけになれば、その人の勝ちです。'],
+ 'ブラックジャック':[
+ 'チップを置くと、自分とディーラーにカードが配られます。自分の最初の2枚と、ディーラーの表向きの1枚を確認します。',
+ '数字はそのまま、絵札は10、Aは1か11で数えます。最初の2枚がAと10点札ならブラックジャックです。',
+ '自分の番で、もう1枚引く「ヒット」か、そこで止める「スタンド」を選びます。21を超えるとその時点で負けです。',
+ '次はディーラーの番。16以下なら引き、17以上で止めるのが基本です。Aを11と数える17の扱いはテーブルによって異なります。',
+ '21を超えずにディーラーより高ければ勝ち。同点なら引き分けです。最初の2枚のブラックジャックは、3枚以上で作った21に勝ちます。'],
+ 'バカラ':[
+ 'カードが配られる前に「プレイヤーが勝つ」「バンカーが勝つ」「引き分け」のいずれかにチップを置きます。',
+ 'プレイヤー、バンカーの順に交互に2枚ずつ配ります。Aは1、10と絵札は0。合計の一の位が得点です。たとえば7と8なら5点になります。',
+ '最初の2枚でどちらかが8点か9点なら「ナチュラル」。そのまま勝負します。それ以外は決められたルールに沿って、必要な側だけに3枚目が配られます。',
+ '最後に両方の得点を比べて、9に近い側が勝ち、同点ならタイです。予想した結果と照らし合わせます。']
+};
+const rulesDialog=document.getElementById('gameRules');
+document.addEventListener('click',event=>{
+ const opener=event.target.closest('.game-help');
+ if(!opener)return;
+ const game=opener.dataset.game;
+ document.getElementById('rulesTitle').textContent=game+'の遊び方';
+ rulesDialog.querySelector('ol').replaceChildren(...gameSteps[game].map(step=>{
+  const item=document.createElement('li');item.textContent=step;return item;
+ }));
+ opener.focus({preventScroll:true});
+ rulesDialog.showModal();rulesDialog.scrollTop=0;
+ document.getElementById('rulesTitle').focus({preventScroll:true});
+});
 </script></body></html>
