@@ -460,10 +460,11 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 .subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
 .game-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title h4{grid-column:2;margin:0}.game-title .game-help{grid-column:3;justify-self:start}
 .game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
-.game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:1px solid #e4c287a6;background:linear-gradient(145deg,#526276a6,#14273dc9 65%);box-shadow:inset 0 1px 2px #f4dfac55,0 2px 5px #08121d66;backdrop-filter:blur(5px)}
+.game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:0;background:linear-gradient(145deg,#536679ad,#24374a99 75%);box-shadow:none;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#182a38;border:1px solid #b99a66;border-radius:18px}
 #gameRules::backdrop{background:#071220c9}
-#gameRules h2{font-size:20px;margin:0;color:var(--gold)}
+#gameRules h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(19px,4.8vw,24px);line-height:1.45;letter-spacing:.04em;margin:0 0 4px;color:#f3d68d}
+#rulesTitle:focus{outline:none;box-shadow:none}
 #gameRules ol{padding-left:1.6em;margin:16px 0}
 #gameRules li{margin:10px 0}
 #gameRules li::marker{color:var(--gold);font-weight:bold}
@@ -482,11 +483,11 @@ body:has(#gameRules[open]){position:fixed;top:var(--rule-scroll-top);left:0;righ
 #gameRules form{margin:0}
 
 .rule-scene{overflow-y:auto;overscroll-behavior:contain;min-height:0}
-#ruleCopy{display:grid;margin:8px 0 4px;line-height:1.65}
+#ruleCopy{display:grid;margin:10px 0 4px;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.95}
 #ruleCopy p{grid-area:1/1;margin:0}
 .game-title .game-help{-webkit-tap-highlight-color:transparent}
 .game-title .game-help:focus{outline:none;box-shadow:none}
-.game-title .game-help:focus-visible::before{outline:2px solid var(--gold);outline-offset:3px}
+.game-title .game-help:focus-visible{text-decoration:underline;text-underline-offset:3px}
 #gameRules .card-arrow{top:50%;transform:translateY(-50%);right:0;width:44px;height:44px;padding:0;border:0;background:transparent;box-shadow:none}
 #gameRules .card-arrow.back{left:0;right:auto}
 #gameRules [data-step]:disabled{opacity:.3;cursor:default}
