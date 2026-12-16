@@ -477,7 +477,7 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 .rule-panel{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:16px 44px 8px}
 .rule-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:#182a38;border-block:1px solid #b99a66;mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
-body:has(#gameRules[open]){position:fixed;top:var(--rule-scroll-top);left:0;right:0}
+#gameRules::backdrop{touch-action:none}
 .rule-art-wrap{position:relative;margin-top:6px}
 #rulesArt{display:block;width:100%;height:auto}
 #rulesPosition{position:absolute;right:0;top:9.6%;transform:translateY(-50%);font-size:clamp(12px,3.2vw,15px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -1677,12 +1677,7 @@ document.addEventListener('pointerdown',()=>{
  document.querySelector('.game-help[data-keyboard]')?.removeAttribute('data-keyboard');
 },true);
 const ruleButtons=rulesDialog.querySelectorAll('[data-step]');
-let ruleGame,ruleIndex,ruleScrollY;
-rulesDialog.addEventListener('close',()=>{
- if(rulesDialog.open)return;
- document.body.style.removeProperty('--rule-scroll-top');
- window.scrollTo({top:ruleScrollY,behavior:'instant'});
-});
+let ruleGame,ruleIndex;
 function renderRuleScene(index){
  const steps=gameSteps[ruleGame];
  ruleIndex=Math.max(0,Math.min(index,steps.length-1));
@@ -1711,8 +1706,6 @@ document.addEventListener('click',event=>{
  }));
  renderRuleScene(0);
  opener.focus({preventScroll:true});
- ruleScrollY=window.scrollY;
- document.body.style.setProperty('--rule-scroll-top',-ruleScrollY+'px');
  rulesDialog.showModal();rulesDialog.scrollTop=0;
  document.getElementById('rulesTitle').focus({preventScroll:true});
 });
