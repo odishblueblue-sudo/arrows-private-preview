@@ -463,7 +463,8 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 .game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:0;background:linear-gradient(145deg,#536679ad,#24374a99 75%);box-shadow:none;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#182a38;border:1px solid #b99a66;border-radius:18px}
 #gameRules::backdrop{background:#071220c9}
-#gameRules h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(19px,4.8vw,24px);line-height:1.45;letter-spacing:.04em;margin:0 0 4px;color:#f3d68d}
+#gameRules,#gameRules h2{font-family:inherit}
+#gameRules h2{font-size:clamp(19px,4.8vw,24px);line-height:1.45;letter-spacing:.04em;margin:0 0 4px;color:#f3d68d}
 #rulesTitle:focus{outline:none;box-shadow:none}
 #gameRules ol{padding-left:1.6em;margin:16px 0}
 #gameRules li{margin:10px 0}
@@ -487,7 +488,8 @@ body:has(#gameRules[open]){position:fixed;top:var(--rule-scroll-top);left:0;righ
 #ruleCopy p{grid-area:1/1;margin:0}
 .game-title .game-help{-webkit-tap-highlight-color:transparent}
 .game-title .game-help:focus{outline:none;box-shadow:none}
-.game-title .game-help:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.game-title .game-help:focus-visible{text-decoration:none}
+.game-title .game-help[data-keyboard]:focus-visible::before{background:#546879}
 #gameRules .card-arrow{top:50%;transform:translateY(-50%);right:0;width:44px;height:44px;padding:0;border:0;background:transparent;box-shadow:none}
 #gameRules .card-arrow.back{left:0;right:auto}
 #gameRules [data-step]:disabled{opacity:.3;cursor:default}
@@ -1667,6 +1669,13 @@ const sceneExamples={
  'バカラ':['プレイヤーにチップを置きます。','プレイヤーは7と8で5点、バンカーは3と3で6点。','プレイヤーに4が加わり9点。バンカーは6点。','9対6でプレイヤーの勝ちです。']
 };
 const rulesDialog=document.getElementById('gameRules');
+// Reserve the brighter focus cue for keyboard navigation.
+document.addEventListener('keydown',event=>{
+ if(event.key==='Tab')document.querySelectorAll('.game-help').forEach(btn=>btn.setAttribute('data-keyboard',''));
+});
+document.addEventListener('pointerdown',()=>{
+ document.querySelector('.game-help[data-keyboard]')?.removeAttribute('data-keyboard');
+},true);
 const ruleButtons=rulesDialog.querySelectorAll('[data-step]');
 let ruleGame,ruleIndex,ruleScrollY;
 rulesDialog.addEventListener('close',()=>{
