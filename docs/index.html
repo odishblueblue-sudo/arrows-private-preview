@@ -470,13 +470,19 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 #gameRules form{text-align:center}
 #gameRules button{min-height:44px;padding:3px 24px;border-radius:24px;border:1px solid #b99a66;background:#233a46;color:#fff}
 </style><style>
-#gameRules{width:min(100vw,530px);max-width:100vw;max-height:90dvh;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-#gameRules[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;overflow:hidden}
+#gameRules{width:min(100vw,530px);max-width:100vw;height:min(88svh,calc(40vw + 275px),490px);max-height:calc(100svh - 16px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#gameRules[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;overflow:hidden}
 .rule-panel{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:16px 44px 8px}
 .rule-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:#182a38;border-block:1px solid #b99a66;mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
-#rulesArt{display:block;width:100%;height:auto;margin-top:12px}
-.rule-scene{overflow-y:auto;min-height:0}
-#ruleCopy{display:grid;margin:12px 0;line-height:1.65}
+html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
+body:has(#gameRules[open]){position:fixed;top:var(--rule-scroll-top);left:0;right:0}
+.rule-art-wrap{position:relative;margin-top:6px}
+#rulesArt{display:block;width:100%;height:auto}
+#rulesPosition{position:absolute;right:0;top:9.6%;transform:translateY(-50%);font-size:clamp(12px,3.2vw,15px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+#gameRules form{margin:0}
+
+.rule-scene{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#ruleCopy{display:grid;margin:8px 0 4px;line-height:1.65}
 #ruleCopy p{grid-area:1/1;margin:0}
 .game-title .game-help{-webkit-tap-highlight-color:transparent}
 .game-title .game-help:focus{outline:none;box-shadow:none}
@@ -1628,7 +1634,7 @@ if(statsEndpoint && location.origin==='https://odishblueblue-sudo.github.io'){
 startOpeningMusic();
 </script><dialog id="gameRules" aria-labelledby="rulesTitle">
 <div class="rule-panel"><h2 id="rulesTitle" tabindex="-1"></h2>
-<div class="rule-scene" aria-live="polite" aria-atomic="true"><img id="rulesArt" width="690" height="353"><div id="ruleCopy"></div></div>
+<div class="rule-scene" aria-live="polite" aria-atomic="true"><div class="rule-art-wrap"><img id="rulesArt" width="690" height="353"><span id="rulesPosition"></span></div><div id="ruleCopy"></div></div>
 <button class="card-arrow back" type="button" data-step="-1" aria-label="前のシーン"></button>
 <button class="card-arrow" type="button" data-step="1" aria-label="次のシーン"></button></div>
 <form method="dialog"><button>閉じる</button></form>
@@ -1661,10 +1667,16 @@ const sceneExamples={
 };
 const rulesDialog=document.getElementById('gameRules');
 const ruleButtons=rulesDialog.querySelectorAll('[data-step]');
-let ruleGame,ruleIndex;
+let ruleGame,ruleIndex,ruleScrollY;
+rulesDialog.addEventListener('close',()=>{
+ if(rulesDialog.open)return;
+ document.body.style.removeProperty('--rule-scroll-top');
+ window.scrollTo({top:ruleScrollY,behavior:'instant'});
+});
 function renderRuleScene(index){
  const steps=gameSteps[ruleGame];
  ruleIndex=Math.max(0,Math.min(index,steps.length-1));
+ document.getElementById('rulesPosition').textContent=(ruleIndex+1)+' / '+steps.length;
  const art=document.getElementById('rulesArt');
  art.alt=sceneExamples[ruleGame][ruleIndex];
  art.src=ruleImages[ruleGame][ruleIndex];
@@ -1689,6 +1701,8 @@ document.addEventListener('click',event=>{
  }));
  renderRuleScene(0);
  opener.focus({preventScroll:true});
+ ruleScrollY=window.scrollY;
+ document.body.style.setProperty('--rule-scroll-top',-ruleScrollY+'px');
  rulesDialog.showModal();rulesDialog.scrollTop=0;
  document.getElementById('rulesTitle').focus({preventScroll:true});
 });
