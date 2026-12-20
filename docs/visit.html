@@ -67,11 +67,13 @@ function drawLogo(){
  const ctx=logoCanvas.getContext('2d');
  if(!ctx)return;
  const scale=Math.min(w/480,h/300,570*density/430);
+ const sourceScale=logoFilm.videoWidth/480;
+ ctx.imageSmoothingQuality="high";
  const xs=[0,52,428,480],ys=[0,345,509,854];
  const dx=[0,Math.round(w/2-188*scale),Math.round(w/2+188*scale),w];
  const dy=[0,Math.round(h/2-82*scale),Math.round(h/2+82*scale),h];
  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-  ctx.drawImage(logoFilm,xs[col],ys[row],xs[col+1]-xs[col],ys[row+1]-ys[row],dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
+  ctx.drawImage(logoFilm,xs[col]*sourceScale,ys[row]*sourceScale,(xs[col+1]-xs[col])*sourceScale,(ys[row+1]-ys[row])*sourceScale,dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
  }
  logoCanvas.hidden=false;
 }
@@ -82,7 +84,7 @@ function animateLogo(){
 function syncLogo(){
  cancelAnimationFrame(logoFrame);
  if(!motion.matches){logoFilm.pause();logoCanvas.hidden=true;return}
- if(!logoFilm.src)logoFilm.src='venue-logo-light.mp4';
+ if(!logoFilm.src)logoFilm.src='venue-logo-light.mp4?v=clean-edges';
  if(window.scrollY>=48||document.hidden){logoFilm.pause();return}
  if(logoFilm.ended){drawLogo();return}
  logoFilm.play().then(()=>{cancelAnimationFrame(logoFrame);animateLogo()}).catch(()=>{if(logoFilm.readyState<2)logoCanvas.hidden=true});
