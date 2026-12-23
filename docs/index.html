@@ -657,12 +657,13 @@ function startOpeningMusic(event){
 }
 for(const name of ['touchend','click','keydown'])
  document.addEventListener(name,startOpeningMusic,true);
-let finaleDownbeat=0;
+let finaleDownbeat=0, finalePhrase=null;
 function revealResult(){
  const token=++revealId,screen=$('loading'),film=$('cardRevealFilm'),caption=$('cardRevealCaption');
  const quiet=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  screen.classList.remove('film-exit');
  film.style.opacity='0';caption.style.opacity='0';caption.style.top='54%';
+ finalePhrase=null;
  finaleDownbeat=performance.now()+4000;
  show('loading');
  renderResult();
@@ -1078,19 +1079,19 @@ const gameFutures={
  '隣の人が思い切って引いた直後は、自分まで大胆になりそうです。つられて引いた一枚で21を超えたら、二人で顔を見合わせて苦笑い。',
  '同じ数字が二枚そろったら、二つの手に分けるスプリットにも興味津々。片方は勝ち、片方は負けという忙しい一局に、すっかり夢中になりそうです。'],
  ICSR:[
- 'ブラックジャックでは、自分の合計が17くらいになると、もう引きたくない気持ちが強くなりそうです。手を横に振ってスタンドを伝えたら、あとはディーラーの一枚に釘付け。自分で引いて21を超える負け方のほうが、止めてから逆転されるより悔しく感じるかもしれません。',
+ 'ブラックジャックでは、自分の合計が17くらいになると、もう引きたくない気持ちが強くなりそうです。手を横に振ってステイを伝えたら、あとはディーラーの一枚に釘付け。自分で引いて21を超える負け方のほうが、止めてから逆転されるより悔しく感じるかもしれません。',
  '惜しくも負けたときほど、引いていたら何が来たかを想像しそうです。あとから見えたカードで、自分の判断に厳しくなりすぎることもありそうです。',
  '自分が負けた直後でも、隣の人がぴたりと21を作れば一緒に大喜び。帰る頃には、自分の成績よりその一枚のほうを鮮明に覚えていそうです。',
  'たまに思い切ってヒットを選んだ回は、手に汗を握りそうです。そこでぴたりと21になったら、しばらく自分の武勇伝にしてしまうかも。'],
  ICME:[
- 'ブラックジャックでは、16で止めるか、もう一枚引くかという場面に妙に弱そうです。普段は早めにスタンドするのに、「ここで5が来たら最高だな」と思った瞬間だけ、そっとヒットの合図。大きな絵札が出て21を超えたら、声も出ずにカードを見つめていそうです。',
+ 'ブラックジャックでは、16で止めるか、もう一枚引くかという場面に妙に弱そうです。普段は早めにステイするのに、「ここで5が来たら最高だな」と思った瞬間だけ、そっとヒットの合図。大きな絵札が出て21を超えたら、声も出ずにカードを見つめていそうです。',
  'その一局が気になって、あとからディーラーの表向きのカードまで思い返しそうです。引く前と引いたあとで、自分の気持ちがどう変わったかもよく覚えているでしょう。',
  'そんな迷いを分かってくれる相手が隣にいると、勝っても負けても特別な一局になりそうです。ぴたりと5を引いたら、言葉より先に目が合うでしょう。',
  '一番心に残るのは、何枚も小さなカードを引き重ねてようやく21に届くような展開。きれいな結末を見たくて、つい一枚多く求めてしまうかもしれません。'],
  ICMR:[
- 'ブラックジャックでは、いい数字ができたら早めにスタンドして、あとは静かに待つのが好きそうです。たとえば手元が18なら、もう一枚で21を狙う想像はしても、実際には手を止めることが多いかも。ディーラーが19を出して一点差で負けたら、少し眉を上げて「惜しいなあ」と一言。',
+ 'ブラックジャックでは、いい数字ができたら早めにステイして、あとは静かに待つのが好きそうです。たとえば手元が18なら、もう一枚で21を狙う想像はしても、実際には手を止めることが多いかも。ディーラーが19を出して一点差で負けたら、少し眉を上げて「惜しいなあ」と一言。',
  'ただ、いつもの止めどころが決まると、相手の表向きのカードが何でも同じ選択をしがち。あとからその違いに気づくのも、あなたなりの楽しみになりそうです。',
- '周りが「もう一枚！」と盛り上がっていても、自分の気持ちが決まっていれば静かにスタンド。勝敗を引きずらず、隣の人の番もゆったり眺めていそうです。',
+ '周りが「もう一枚！」と盛り上がっていても、自分の気持ちが決まっていれば静かにステイ。勝敗を引きずらず、隣の人の番もゆったり眺めていそうです。',
  'たまにエースが来て合計を二通りに数えられると、いつもより一枚多く引いてみたくなりそうです。その小さな冒険が、意外と一番の思い出になるかも。'],
  IBSE:[
  'バカラでは、過去の結果を並べた罫線にバンカーがずらっと続いていたら、「まだ続くでしょ！」と勢いよく同じ側を選びそうです。逆を選んだ友人がいたら、もうその一局は二人の真剣勝負。カードはルールどおりに配られるのに、三枚目が出る頃には自分の声で数字を変えられそうな勢いです。',
@@ -1401,26 +1402,36 @@ function soundtrack(page){
  band.finishQuiz=(resume=false)=>{
   clearInterval(band.timer);
   const now=ctx.currentTime;
-  const t=resume?now+(finaleDownbeat-performance.now())/1000-4:Math.max(now+.025,next);
-  if(!resume)finaleDownbeat=performance.now()+(t-now+4)*1000;
+  // Continue the live bar, then start the cadence on a bar line.
+  if(!finalePhrase){
+   let lead=4-step%4;
+   if(lead<3)lead+=4;
+   finalePhrase={step,lead,beat:60/tempo};
+  }
+  const phrase=finalePhrase,beat=phrase.beat,end=(phrase.lead+4)*beat;
+  const t=resume?now+(finaleDownbeat-performance.now())/1000-end:Math.max(now+.025,next);
+  if(!resume)finaleDownbeat=performance.now()+(t-now+end)*1000;
   const note=(i,n,offset,d,v,attack=.055)=>{
    if(t+offset>=now)playPart(i,n,t+offset,d,v,attack);
   };
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
   };
-  const minor=[38,50,57,65,74],dominant=[36,48,55,64,67],major=[41,53,60,69,77];
-  for(let k=0;k<8;k++){
-   arrange((i,n,offset,d,v)=>note(i,n,offset,d,v*(offset<2?1:.86),.015),
-    k<2?minor:k<4?dominant:major,k%4,5,k*.5,.5);
+  for(let k=0;k<phrase.lead;k++){
+   const liveStep=phrase.step+k;
+   const chord=chords[Math.floor(liveStep/4)%chords.length];
+   arrange(note,chord,liveStep%4,5,k*beat,beat);
   }
-  for(const [part,pitch,offset,duration] of [[2,50,0,.59],[2,53,.5,.64],[3,57,1,.44],[3,60,1.375,.47],[5,64,1.75,.63],[1,65,2.25,.64],[1,69,2.75,.82],[1,72,3.5,.65]])
-   note(part,pitch,offset,duration,.136,.08);
-  harmony(0,[38,50,57,62,65,69],1.5,.071);
-  harmony(1,[36,48,55,64,67,72],1.5,.071);
-  harmony(2,[41,53,60,65,69,77],1.5,.071);
-  harmony(4,[41,53,60,65,72,77],1.85,.118);
-  note(6,41,4,1.40,.136);
+  const turn=phrase.lead*beat,dominant=[36,48,55,64,67];
+  for(let k=0;k<4;k++){
+   arrange(note,dominant,k,5,turn+k*beat,beat);
+  }
+  // Bring in the upper voices gradually while the same orchestra keeps time.
+  for(const [part,pitch,offset,length,level] of [
+   [3,55,0,1.1,.050],[5,60,1,.95,.067],[1,64,2,1.1,.085],[1,67,3,1.05,.096]
+  ])note(part,pitch,turn+offset*beat,length*beat,level,.08);
+  harmony(end,[41,53,60,65,72,77],1.85,.118);
+  note(6,41,end,1.40,.136);
  };
  if(page==='loading')band.finishQuiz(previousPage==='loading');
  else{schedule();band.timer=setInterval(schedule,100)}
