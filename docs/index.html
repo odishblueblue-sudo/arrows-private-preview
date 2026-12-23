@@ -1402,13 +1402,9 @@ function soundtrack(page){
  band.finishQuiz=(resume=false)=>{
   clearInterval(band.timer);
   const now=ctx.currentTime;
-  // Continue the live bar, then start the cadence on a bar line.
-  if(!finalePhrase){
-   let lead=4-step%4;
-   if(lead<3)lead+=4;
-   finalePhrase={step,lead,beat:60/tempo};
-  }
-  const phrase=finalePhrase,beat=phrase.beat,end=(phrase.lead+4)*beat;
+  // Use the next live beat as the entrance to the original four-second film cue.
+  if(!finalePhrase)finalePhrase={step,beat:60/tempo};
+  const phrase=finalePhrase,beat=phrase.beat,end=4;
   const t=resume?now+(finaleDownbeat-performance.now())/1000-end:Math.max(now+.025,next);
   if(!resume)finaleDownbeat=performance.now()+(t-now+end)*1000;
   const note=(i,n,offset,d,v,attack=.055)=>{
@@ -1417,10 +1413,9 @@ function soundtrack(page){
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
   };
-  const cueScale=end/4;
   const dominant=[36,48,55,64,67],major=[41,53,60,69,77];
-  for(let k=0;k<phrase.lead+4;k++){
-   const liveStep=phrase.step+k,offset=k*beat,position=offset/cueScale;
+  for(let k=0;k*beat<end;k++){
+   const liveStep=phrase.step+k,offset=k*beat,position=offset;
    const chord=position<1?chords[Math.floor(liveStep/4)%chords.length]:
     (position<2?dominant:major);
    arrange((i,n,start,d,v)=>note(i,n,start,d,v*(1-.22*Math.min(1,position)),.015),
@@ -1428,10 +1423,10 @@ function soundtrack(page){
   }
   // Original reveal melody and three orchestral swells, timed to the film.
   for(const [part,pitch,offset,duration] of [[2,50,0,.59],[2,53,.5,.64],[3,57,1,.44],[3,60,1.375,.47],[5,64,1.75,.63],[1,65,2.25,.64],[1,69,2.75,.82],[1,72,3.5,.65]])
-   note(part,pitch,offset*cueScale,duration*cueScale,.136,.08);
-  harmony(0,[38,50,57,62,65,69],1.5*cueScale,.071);
-  harmony(cueScale,[36,48,55,64,67,72],1.5*cueScale,.071);
-  harmony(2*cueScale,[41,53,60,65,69,77],1.5*cueScale,.071);
+   note(part,pitch,offset,duration,.136,.08);
+  harmony(0,[38,50,57,62,65,69],1.5,.071);
+  harmony(1,[36,48,55,64,67,72],1.5,.071);
+  harmony(2,[41,53,60,65,69,77],1.5,.071);
   harmony(end,[41,53,60,65,72,77],1.85,.118);
   note(6,41,end,1.40,.136);
  };
