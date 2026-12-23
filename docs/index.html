@@ -1327,7 +1327,7 @@ function soundtrack(page){
  const target=soundOn&&!pagePaused&&!document.hidden?(opening||page==='loading'?'quiz':page):null;
  if(band?.page===target&&band.ctx.state!=='closed'){
   if(page==='loading' && previousPage!==page){
-   band.finishQuiz();
+   band.finishQuiz(true);
   }
   return;
  }
@@ -1378,9 +1378,9 @@ function soundtrack(page){
   src.connect(env);env.connect(musicGain);src.start(t,i*4);src.stop(t+d+.002);
  }
  let step=0,next=now+(unveiling ? 1.85 : target==='result' ? .65 : .04);
- function schedule(){
+ function schedule(until=ctx.currentTime+.32){
   if(next<ctx.currentTime)next=ctx.currentTime+.02;
-  while(next<ctx.currentTime+.32){
+  while(next<until){
    const bar=Math.floor(step/4),b=step%4,t=next;
    const [bass,...chord]=chords[bar%chords.length];
    // Glide on the existing beat clock, including when moving back.
@@ -1398,13 +1398,18 @@ function soundtrack(page){
    next+=beat;step++;
   }
  }
- // Let the last quiz notes release while the reveal melody takes over.
- band.finishQuiz=()=>{
+ // Schedule the remaining quiz beats on their original clock and gain channel.
+ band.finishQuiz=(continueQuiz=false)=>{
   clearInterval(band.timer);
   const now=ctx.currentTime,end=revealSeconds;
   const t=now+(finaleDownbeat-performance.now())/1000-end;
-  musicGain.gain.setValueAtTime(1,now);
-  musicGain.gain.linearRampToValueAtTime(0,now+.24);
+  if(continueQuiz){
+   const fadeEnd=now+2;
+   schedule(fadeEnd);
+   musicGain.gain.setValueAtTime(1,now);
+   musicGain.gain.linearRampToValueAtTime(.36,now+1);
+   musicGain.gain.linearRampToValueAtTime(0,fadeEnd);
+  }
   musicGain=ctx.createGain();
   musicGain.connect(bus);
   const note=(i,n,offset,d,v,attack=.055)=>{
