@@ -1417,19 +1417,21 @@ function soundtrack(page){
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
   };
-  for(let k=0;k<phrase.lead;k++){
-   const liveStep=phrase.step+k;
-   const chord=chords[Math.floor(liveStep/4)%chords.length];
-   arrange(note,chord,liveStep%4,5,k*beat,beat);
+  const cueScale=end/4;
+  const dominant=[36,48,55,64,67],major=[41,53,60,69,77];
+  for(let k=0;k<phrase.lead+4;k++){
+   const liveStep=phrase.step+k,offset=k*beat,position=offset/cueScale;
+   const chord=position<1?chords[Math.floor(liveStep/4)%chords.length]:
+    (position<2?dominant:major);
+   arrange((i,n,start,d,v)=>note(i,n,start,d,v*(1-.22*Math.min(1,position)),.015),
+    chord,liveStep%4,5,offset,beat);
   }
-  const turn=phrase.lead*beat,dominant=[36,48,55,64,67];
-  for(let k=0;k<4;k++){
-   arrange(note,dominant,k,5,turn+k*beat,beat);
-  }
-  // Bring in the upper voices gradually while the same orchestra keeps time.
-  for(const [part,pitch,offset,length,level] of [
-   [3,55,0,1.1,.050],[5,60,1,.95,.067],[1,64,2,1.1,.085],[1,67,3,1.05,.096]
-  ])note(part,pitch,turn+offset*beat,length*beat,level,.08);
+  // Original reveal melody and three orchestral swells, timed to the film.
+  for(const [part,pitch,offset,duration] of [[2,50,0,.59],[2,53,.5,.64],[3,57,1,.44],[3,60,1.375,.47],[5,64,1.75,.63],[1,65,2.25,.64],[1,69,2.75,.82],[1,72,3.5,.65]])
+   note(part,pitch,offset*cueScale,duration*cueScale,.136,.08);
+  harmony(0,[38,50,57,62,65,69],1.5*cueScale,.071);
+  harmony(cueScale,[36,48,55,64,67,72],1.5*cueScale,.071);
+  harmony(2*cueScale,[41,53,60,65,69,77],1.5*cueScale,.071);
   harmony(end,[41,53,60,65,72,77],1.85,.118);
   note(6,41,end,1.40,.136);
  };
