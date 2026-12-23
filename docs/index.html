@@ -657,14 +657,14 @@ function startOpeningMusic(event){
 }
 for(const name of ['touchend','click','keydown'])
  document.addEventListener(name,startOpeningMusic,true);
-let finaleDownbeat=0, finalePhrase=null;
+const revealSeconds=4;
+let finaleDownbeat=0;
 function revealResult(){
  const token=++revealId,screen=$('loading'),film=$('cardRevealFilm'),caption=$('cardRevealCaption');
  const quiet=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  screen.classList.remove('film-exit');
  film.style.opacity='0';caption.style.opacity='0';caption.style.top='54%';
- finalePhrase=null;
- finaleDownbeat=performance.now()+4000;
+ finaleDownbeat=performance.now()+revealSeconds*1000;
  show('loading');
  renderResult();
  const result=$('result'),hero=result.querySelector('.result-card');
@@ -694,9 +694,9 @@ function revealResult(){
  const duration=Math.max(300,finaleDownbeat-performance.now());
  deadline=setTimeout(finish,quiet&&!soundOn?500:duration);
  if(quiet){caption.style.opacity='1';return}
- const start=performance.now();
- film.currentTime=0;
- film.playbackRate=5.04/(duration/1000);
+ const start=finaleDownbeat-revealSeconds*1000;
+ film.playbackRate=5.04/revealSeconds;
+ film.currentTime=Math.max(0,(performance.now()-start)*film.playbackRate/1000);
  film.play().then(()=>{
   if(token!==revealId)return;
   const expected=(performance.now()-start)*film.playbackRate/1000;
@@ -1347,7 +1347,7 @@ function soundtrack(page){
  const bus=ctx.createGain(),now=ctx.currentTime;
  bus.connect(ctx.destination);bus.gain.setValueAtTime(0,now);
  bus.gain.linearRampToValueAtTime(1,now+(unveiling ? .045:target==='result'?2.2:.32));
- const musicGain=ctx.createGain();musicGain.connect(bus);
+ let musicGain=ctx.createGain();musicGain.connect(bus);
  band={page:target,ctx,bus,musicGain};
  function voice(src,t,level,duration,attack=target==="quiz" ? .025 : .012){
   const env=ctx.createGain();
@@ -1377,7 +1377,7 @@ function soundtrack(page){
   env.gain.linearRampToValueAtTime(0,t+d);
   src.connect(env);env.connect(musicGain);src.start(t,i*4);src.stop(t+d+.002);
  }
- let step=0,next=now+(unveiling ? .58 : target==='result' ? .65 : .04);
+ let step=0,next=now+(unveiling ? 1.85 : target==='result' ? .65 : .04);
  function schedule(){
   if(next<ctx.currentTime)next=ctx.currentTime+.02;
   while(next<ctx.currentTime+.32){
@@ -1398,39 +1398,32 @@ function soundtrack(page){
    next+=beat;step++;
   }
  }
- // Keep all seven quiz voices moving under the rising E melody.
- band.finishQuiz=(resume=false)=>{
+ // Let the last quiz notes release while the reveal melody takes over.
+ band.finishQuiz=()=>{
   clearInterval(band.timer);
-  const now=ctx.currentTime;
-  // Use the next live beat as the entrance to the original four-second film cue.
-  if(!finalePhrase)finalePhrase={step,beat:60/tempo};
-  const phrase=finalePhrase,beat=phrase.beat,end=4;
-  const t=resume?now+(finaleDownbeat-performance.now())/1000-end:Math.max(now+.025,next);
-  if(!resume)finaleDownbeat=performance.now()+(t-now+end)*1000;
+  const now=ctx.currentTime,end=revealSeconds;
+  const t=now+(finaleDownbeat-performance.now())/1000-end;
+  musicGain.gain.setValueAtTime(1,now);
+  musicGain.gain.linearRampToValueAtTime(0,now+.24);
+  musicGain=ctx.createGain();
+  musicGain.connect(bus);
   const note=(i,n,offset,d,v,attack=.055)=>{
-   if(t+offset>=now)playPart(i,n,t+offset,d,v,attack);
+   const elapsed=Math.max(0,now-(t+offset));
+   if(elapsed<.08&&d>elapsed)playPart(i,n,Math.max(now,t+offset),d-elapsed,v,attack);
   };
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
   };
-  const dominant=[36,48,55,64,67],major=[41,53,60,69,77];
-  for(let k=0;k*beat<end;k++){
-   const liveStep=phrase.step+k,offset=k*beat,position=offset;
-   const chord=position<1?chords[Math.floor(liveStep/4)%chords.length]:
-    (position<2?dominant:major);
-   arrange((i,n,start,d,v)=>note(i,n,start,d,v*(1-.22*Math.min(1,position)),.015),
-    chord,liveStep%4,5,offset,beat);
-  }
-  // Original reveal melody and three orchestral swells, timed to the film.
   for(const [part,pitch,offset,duration] of [[2,50,0,.59],[2,53,.5,.64],[3,57,1,.44],[3,60,1.375,.47],[5,64,1.75,.63],[1,65,2.25,.64],[1,69,2.75,.82],[1,72,3.5,.65]])
    note(part,pitch,offset,duration,.136,.08);
-  harmony(0,[38,50,57,62,65,69],1.5,.071);
-  harmony(1,[36,48,55,64,67,72],1.5,.071);
-  harmony(2,[41,53,60,65,69,77],1.5,.071);
+  // A single quiet bass line supports the lead until the final chord.
+  note(4,50,.24,.76,.043,.12);
+  note(4,48,1,1,.043,.12);
+  note(4,53,2,1.95,.047,.14);
   harmony(end,[41,53,60,65,72,77],1.85,.118);
   note(6,41,end,1.40,.136);
  };
- if(page==='loading')band.finishQuiz(previousPage==='loading');
+ if(page==='loading')band.finishQuiz();
  else{schedule();band.timer=setInterval(schedule,100)}
  const clockAtStart=ctx.currentTime;
  setTimeout(()=>{
