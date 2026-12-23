@@ -1347,26 +1347,26 @@ function soundtrack(page){
  const bus=ctx.createGain(),now=ctx.currentTime;
  bus.connect(ctx.destination);bus.gain.setValueAtTime(0,now);
  bus.gain.linearRampToValueAtTime(1,now+(unveiling ? .045:target==='result'?2.2:.32));
- let musicGain=ctx.createGain();musicGain.connect(bus);
+ const musicGain=ctx.createGain();musicGain.connect(bus);
  band={page:target,ctx,bus,musicGain};
- function voice(src,t,level,duration,attack=target==="quiz" ? .025 : .012){
+ function voice(src,t,level,duration,attack=target==="quiz" ? .025 : .012,output=musicGain){
   const env=ctx.createGain();
   env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(level,t+attack);
   env.gain.exponentialRampToValueAtTime(.00001,t+duration);
   env.gain.linearRampToValueAtTime(0,t+duration+.008);
-  src.connect(env);env.connect(musicGain);src.start(t);src.stop(t+duration+.01);
+  src.connect(env);env.connect(output);src.start(t);src.stop(t+duration+.01);
  }
- function tone(hz,t,v,d,type='sine'){
-  const o=ctx.createOscillator();o.type=type;o.frequency.value=hz;voice(o,t,v,d);
+ function tone(hz,t,v,d,output){
+  const o=ctx.createOscillator();o.type='sine';o.frequency.value=hz;voice(o,t,v,d,undefined,output);
  }
- function key(n,t,v,d){
+ function key(n,t,v,d,output=musicGain){
   const hz=440*2**((n-69)/12);
-  tone(hz,t,v,d);tone(hz*2.01,t,v*.24,d*.58);
+  tone(hz,t,v,d,output);tone(hz*2.01,t,v*.24,d*.58,output);
  }
  const [bpm,chords]=scores[target],fast=target==='quiz';
  let tempo=fast?quizTempos[scoreLevel(musicPage==='loading'?23:musicPage==='quiz'?state.index||0:0)]:bpm;
- function playPart(i,n,t,d,v,attack=.015){
-  if(!orchestra){key(n,t,v*.23,d);return}
+ function playPart(i,n,t,d,v,attack=.015,output=musicGain){
+  if(!orchestra){key(n,t,v*.23,d,output);return}
   const src=ctx.createBufferSource(),env=ctx.createGain();
   const rate=2**((n-roots[i])/12);
   d=Math.min(d,3.84/rate);
@@ -1375,7 +1375,7 @@ function soundtrack(page){
   env.gain.linearRampToValueAtTime(v,t+Math.min(attack,d*.14));
   env.gain.setValueAtTime(v,t+d*.7);
   env.gain.linearRampToValueAtTime(0,t+d);
-  src.connect(env);env.connect(musicGain);src.start(t,i*4);src.stop(t+d+.002);
+  src.connect(env);env.connect(output);src.start(t,i*4);src.stop(t+d+.002);
  }
  let step=0,next=now+(unveiling ? 1.85 : target==='result' ? .65 : .04);
  function schedule(until=ctx.currentTime+.32){
@@ -1407,14 +1407,19 @@ function soundtrack(page){
    const fadeEnd=now+2;
    schedule(fadeEnd);
    musicGain.gain.setValueAtTime(1,now);
-   musicGain.gain.linearRampToValueAtTime(.36,now+1);
+   musicGain.gain.linearRampToValueAtTime(.45,now+.55);
+   musicGain.gain.linearRampToValueAtTime(.14,now+1.25);
    musicGain.gain.linearRampToValueAtTime(0,fadeEnd);
   }
-  musicGain=ctx.createGain();
-  musicGain.connect(bus);
+  const revealGain=ctx.createGain();
+  revealGain.connect(bus);
+  const entrance=.85;
+  const progress=Math.min(1,Math.max(0,(now-t)/entrance));
+  revealGain.gain.setValueAtTime(.30+.70*progress,now);
+  if(progress<1)revealGain.gain.linearRampToValueAtTime(1,t+entrance);
   const note=(i,n,offset,d,v,attack=.055)=>{
    const elapsed=Math.max(0,now-(t+offset));
-   if(elapsed<.08)playPart(i,n,Math.max(now,t+offset),d,v,attack);
+   if(elapsed<.08)playPart(i,n,Math.max(now,t+offset),d,v,attack,revealGain);
   };
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
