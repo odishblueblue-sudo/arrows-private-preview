@@ -1414,19 +1414,18 @@ function soundtrack(page){
   musicGain.connect(bus);
   const note=(i,n,offset,d,v,attack=.055)=>{
    const elapsed=Math.max(0,now-(t+offset));
-   if(elapsed<.08&&d>elapsed)playPart(i,n,Math.max(now,t+offset),d-elapsed,v,attack);
+   if(elapsed<.08)playPart(i,n,Math.max(now,t+offset),d,v,attack);
   };
   const harmony=(offset,notes,d,volume)=>{
    [2,4,0,3,5,1].forEach((part,j)=>note(part,notes[j],offset+.012*j,d,volume*[1.1,.83,.70,.62,.68,.85][j],.11));
   };
   for(const [part,pitch,offset,duration] of [[2,50,0,.59],[2,53,.5,.64],[3,57,1,.44],[3,60,1.375,.47],[5,64,1.75,.63],[1,65,2.25,.64],[1,69,2.75,.82],[1,72,3.5,.65]])
    note(part,pitch,offset,duration,.136,.08);
-  // A single quiet bass line supports the lead until the final chord.
-  note(4,50,.24,.76,.043,.12);
-  note(4,48,1,1,.043,.12);
-  note(4,53,2,1.95,.047,.14);
-  harmony(end,[41,53,60,65,72,77],1.85,.118);
-  note(6,41,end,1.40,.136);
+  harmony(0,[38,50,57,62,65,69],1.5,.071);
+  harmony(1,[36,48,55,64,67,72],1.5,.071);
+  harmony(2,[41,53,60,65,69,77],1.5,.071);
+  harmony(4,[41,53,60,65,72,77],1.85,.118);
+  note(6,41,4,1.40,.136);
  };
  if(page==='loading')band.finishQuiz();
  else{schedule();band.timer=setInterval(schedule,100)}
