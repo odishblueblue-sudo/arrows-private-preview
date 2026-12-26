@@ -518,7 +518,7 @@ html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
 #gameRules .rule-panel::before{display:none}
 #gameRules form button{background:transparent;color:inherit;font:inherit;border:0;padding:4px 0;min-height:42px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;border-radius:0;box-shadow:none}
 #revealBackup{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
-#resultExtras .rate{display:none}#ratesPanel .type-grid{grid-template-columns:minmax(0,1fr)}
+#ratesPanel :is(.genre-heading b,.family summary small,.sub-row strong,.total-foot){font-family:system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.025em}#ratesPanel .type-grid{grid-template-columns:minmax(0,1fr)}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -1637,45 +1637,7 @@ function resultOverview(r,withStats=false){
  }).join('');
  return groups+(withStats?'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>':'');
 }
-function bindResultPages(r){
- const hero=$('resultContent').querySelector('.result-card');
- hero.insertAdjacentHTML('afterend','<div id="resultExtras" hidden></div>');
- const extra=$('resultExtras');
- const makeArrow=(label,back)=>{
-  const button=document.createElement('button');
-  button.type='button';button.className='card-arrow'+(back?' back':'');
-  button.setAttribute('aria-label',label);button.title=label;
-  return button;
- };
- const next=makeArrow('全タイプ一覧を開く',false);
- const prev=makeArrow('自分の診断結果に戻る',true);
- hero.querySelector('.reveal-stage').append(next);
- let page=0;
- function display(i){
-  const dest=Math.max(0,Math.min(1,i));
-  if(dest===page)return;
-  const scrollTop=window.scrollY;
-  hero.classList.add('reveal-finished');
-  hero.querySelector('.reveal-sparks')?.remove();
-  page=dest;hero.hidden=page===1;extra.hidden=page===0;
-  if(page===1){
-   extra.innerHTML=resultOverview(r);extra.prepend(prev);
-
-  }
-
-  (page?prev:next).focus({preventScroll:true});
-  if(window.scrollY!==scrollTop)window.scrollTo({top:scrollTop,behavior:"instant"});
- }
- prev.onclick=()=>display(0);next.onclick=()=>display(1);
- for(const area of [hero,extra]){
-  let start=null;
-  area.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
-  area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null;if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(dy))display(page+(dx<0?1:-1));},{passive:true});
- }
- display(0);
-}
-
-function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section match attributes"><div role="tablist" aria-label="診断データ"><button type="button" role="tab" id="attributesTab" aria-controls="attributesPanel" aria-selected="true">あなたの属性</button><button type="button" role="tab" id="ratesTab" aria-controls="ratesPanel" aria-selected="false" tabindex="-1">みんなの診断割合</button></div><div role="tabpanel" id="attributesPanel" aria-labelledby="attributesTab">${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></div><div role="tabpanel" id="ratesPanel" aria-labelledby="ratesTab" hidden></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindResultPages(r);bindTabs(['friend','date']);bindTabs(['attributes','rates'],name=>{
+function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section match attributes"><div role="tablist" aria-label="診断データ"><button type="button" role="tab" id="attributesTab" aria-controls="attributesPanel" aria-selected="true">あなたの属性</button><button type="button" role="tab" id="ratesTab" aria-controls="ratesPanel" aria-selected="false" tabindex="-1">みんなの診断割合</button></div><div role="tabpanel" id="attributesPanel" aria-labelledby="attributesTab">${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></div><div role="tabpanel" id="ratesPanel" aria-labelledby="ratesTab" hidden></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindTabs(['friend','date']);bindTabs(['attributes','rates'],name=>{
  if(name!=='rates')return;
  const panel=$('ratesPanel');
  function refresh(){
