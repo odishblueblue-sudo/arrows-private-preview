@@ -459,7 +459,7 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 </style><style>
 .subtype-key{margin-inline:-8px}
 .subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
-.game-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title h4{grid-column:2;margin:0}.game-title .game-help{grid-column:3;justify-self:start}
+.game-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title .game-motif{grid-column:1;justify-self:end;width:clamp(36px,11vw,54px);max-width:100%;height:auto;margin-inline-end:4px}.game-title h4{grid-column:2;margin:0}.game-title .game-help{grid-column:3;justify-self:start}
 .game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
 .game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:0;background:linear-gradient(145deg,#536679ad,#24374a99 75%);box-shadow:none;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#182a38;border:1px solid #b99a66;border-radius:18px}
@@ -1223,7 +1223,7 @@ function gameCard(r,game){
     ]
   ]
 }[game];
- return `<section class="section game-card"><div class="kicker">YOUR GAME</div><h3>あなたにおすすめのゲーム</h3><div class="game-title"><h4>${game}</h4><button class="game-help" type="button" data-game="${game}" aria-haspopup="dialog" aria-controls="gameRules" aria-label="${game}のルールを見る">?</button></div><div class="kicker">${en}</div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
+ return `<section class="section game-card"><div class="kicker">YOUR GAME</div><h3>あなたにおすすめのゲーム</h3><div class="game-title"><img class="game-motif" src="game-icons/${en.toLowerCase().replace(/ /g,'')}.svg" alt=""><h4>${game}</h4><button class="game-help" type="button" data-game="${game}" aria-haspopup="dialog" aria-controls="gameRules" aria-label="${game}のルールを見る">?</button></div><div class="kicker">${en}</div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
 }
 
 // English initials identify the three variants within each basic type.
