@@ -428,29 +428,29 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 #result .reveal-finished:after,#result .reveal-finished .reveal-stage:before{display:none}
 @media(max-width:640px){
  #resultExtras{padding-inline:6px}
- #resultExtras .genre-box{padding-inline:5px}
- #resultExtras .type-grid{gap:4px}
- #resultExtras .family summary>span{min-width:0}
- #resultExtras .genre-heading{flex-wrap:wrap;gap:2px 6px}
- #resultExtras .genre-heading p{flex:1 1 10em}
- #resultExtras .family .sub-row{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:4px}
- #resultExtras .sub-row>span:first-child{white-space:normal}
- #resultExtras .sub-code{display:inline-block}
+ :is(#resultExtras,#ratesPanel) .genre-box{padding-inline:5px}
+ :is(#resultExtras,#ratesPanel) .type-grid{gap:4px}
+ :is(#resultExtras,#ratesPanel) .family summary>span{min-width:0}
+ :is(#resultExtras,#ratesPanel) .genre-heading{flex-wrap:wrap;gap:2px 6px}
+ :is(#resultExtras,#ratesPanel) .genre-heading p{flex:1 1 10em}
+ :is(#resultExtras,#ratesPanel) .family .sub-row{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:4px}
+ :is(#resultExtras,#ratesPanel) .sub-row>span:first-child{white-space:normal}
+ :is(#resultExtras,#ratesPanel) .sub-code{display:inline-block}
 }
-</style><style>#resultExtras .type-grid{grid-template-columns:minmax(0,1fr);gap:3px}
-#resultExtras .family{padding:0 6px}
-#resultExtras .family summary{min-height:34px;gap:6px}
-#resultExtras .family summary img{width:27px;height:27px}
-#resultExtras .family summary>span{flex:1;display:flex;align-items:baseline;gap:5px}
-#resultExtras .family-code{margin:0}
-#resultExtras .family summary small{margin-left:auto}
-#resultExtras .family summary:after{margin-left:3px}
-#resultExtras .genre-heading b{font-size:13px;font-variant-numeric:tabular-nums}
-#resultExtras .genre-description{margin:0;font-size:clamp(11px,3vw,13px);line-height:1.45}
-#resultExtras .rate{height:0;padding:0;margin:5px 0 7px}
+</style><style>:is(#resultExtras,#ratesPanel) .type-grid{grid-template-columns:minmax(0,1fr);gap:3px}
+:is(#resultExtras,#ratesPanel) .family{padding:0 6px}
+:is(#resultExtras,#ratesPanel) .family summary{min-height:34px;gap:6px}
+:is(#resultExtras,#ratesPanel) .family summary img{width:27px;height:27px}
+:is(#resultExtras,#ratesPanel) .family summary>span{flex:1;display:flex;align-items:baseline;gap:5px}
+:is(#resultExtras,#ratesPanel) .family-code{margin:0}
+:is(#resultExtras,#ratesPanel) .family summary small{margin-left:auto}
+:is(#resultExtras,#ratesPanel) .family summary:after{margin-left:3px}
+:is(#resultExtras,#ratesPanel) .genre-heading b{font-size:13px;font-variant-numeric:tabular-nums}
+:is(#resultExtras,#ratesPanel) .genre-description{margin:0;font-size:clamp(11px,3vw,13px);line-height:1.45}
+:is(#resultExtras,#ratesPanel) .rate{height:0;padding:0;margin:5px 0 7px}
 </style><style>
-#resultExtras .family .sub-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#resultExtras .genre-box,#resultExtras .type-grid,#resultExtras .family,#resultExtras .sub-row{background:transparent}
+:is(#resultExtras,#ratesPanel) .family .sub-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+:is(#resultExtras,#ratesPanel) .genre-box,:is(#resultExtras,#ratesPanel) .type-grid,:is(#resultExtras,#ratesPanel) .family,:is(#resultExtras,#ratesPanel) .sub-row{background:transparent}
 #resultExtras{background:rgba(10,22,38,.81)}
 .subtype-key{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 .subtype-key h4{margin:0 0 7px;color:var(--gold)}
@@ -518,6 +518,7 @@ html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
 #gameRules .rule-panel::before{display:none}
 #gameRules form button{background:transparent;color:inherit;font:inherit;border:0;padding:4px 0;min-height:42px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;border-radius:0;box-shadow:none}
 #revealBackup{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
+#resultExtras .rate{display:none}#ratesPanel .type-grid{grid-template-columns:minmax(0,1fr)}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
@@ -1330,12 +1331,11 @@ function matches(r,friend){
  const panel=(id,code,body,extra,hidden)=>`<div id="${id}Panel" role="tabpanel" aria-labelledby="${id}Tab" tabindex="0" ${hidden?'hidden':''}><h3>${TYPES[code][0]} <small>${code}</small></h3><p>${body}</p><p>${extra}</p></div>`;
  return `<section class="section match"><h3>あなたと相性の良いタイプ</h3><div role="tablist" aria-label="相性の種類"><button type="button" role="tab" id="friendTab" aria-controls="friendPanel" aria-selected="true">永遠の親友</button><button type="button" role="tab" id="dateTab" aria-controls="datePanel" aria-selected="false" tabindex="-1">生涯の恋人</button></div>${panel('friend',friend,friendText,explore?'二人で別々のゲームも試して、あとからおすすめを交換してみましょう。':'いつもの卓を二人の待ち合わせ場所にするのも楽しそうです。',false)}${panel('date',date,dateText,outing,true)}</section>`;
 }
-function bindMatches(){
- const names=['friend','date'];
- function select(name){for(const n of names){const active=n===name,b=$(n+'Tab');b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(n+'Panel').hidden=!active;}}
+function bindTabs(names,onSelect){
+ function select(name){for(const n of names){const active=n===name,b=$(n+'Tab');b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(n+'Panel').hidden=!active;}if(onSelect)onSelect(name);}
  for(const n of names){
   const b=$(n+'Tab');b.onclick=()=>select(n);
-  b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?'friend':e.key==='End'?'date':names[1-names.indexOf(n)];select(next);$(next+'Tab').focus();};
+  b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?names[0]:e.key==='End'?names[1]:names[1-names.indexOf(n)];select(next);$(next+'Tab').focus();};
  }
 }
 let bellContext,voices=new Set();
@@ -1621,7 +1621,7 @@ function recordDiagnosis(result){
  flushStats().then(()=>{if(pendingStats.has(entry.id))flushStats();});
 }
 window.addEventListener('online',flushStats);
-function resultOverview(r){
+function resultOverview(r,withStats=false){
  const counts=statsSnapshot||Object.fromEntries(Object.keys(TYPES).map(code=>[code,[0,0,0]]));
  const sum=values=>values.reduce((a,b)=>a+b,0);
  const family=code=>sum(counts[code]);
@@ -1631,11 +1631,11 @@ function resultOverview(r){
   const rate=pct(sum(g.codes.map(family)));
   const cards=g.codes.map(code=>{
    const t=TYPES[code],mine=code===r.code;
-   return '<details class="family'+(mine?' mine':'')+'"><summary><img loading="lazy" alt="" src="'+portraitSrc(code,state.g,state.a)+'"><span>'+t[0]+'<em class="family-code">'+code+'</em><small>'+(mine?'あなた · ':'')+pct(family(code))+'</small></span></summary>'+t[7].map((sub,j)=>'<div class="sub-row"><span>'+((mine&&r.sub===j)?'<b>'+sub+'</b>':sub)+'<small class="sub-code">'+identity({code,sub:j}).code+'</small></span><strong>'+pct(counts[code][j])+'</strong></div>').join('')+'</details>';
+   return '<details class="family'+(mine?' mine':'')+'"><summary><img loading="lazy" alt="" src="'+portraitSrc(code,state.g,state.a)+'"><span>'+t[0]+'<em class="family-code">'+code+'</em><small>'+(withStats?(mine?'あなた · ':'')+pct(family(code)):(mine?'あなた':''))+'</small></span></summary>'+t[7].map((sub,j)=>'<div class="sub-row"><span>'+((mine&&r.sub===j)?'<b>'+sub+'</b>':sub)+'<small class="sub-code">'+identity({code,sub:j}).code+'</small></span>'+(withStats?'<strong>'+pct(counts[code][j])+'</strong>':'')+'</div>').join('')+'</details>';
   }).join('');
-  return '<section class="genre-box" style="--genre:'+g.color+'"><div class="genre-heading"><h3>'+g.name+'</h3><b>'+rate+'</b></div><p class="genre-description">'+g.style+'</p><div class="rate" aria-hidden="true"><i style="background:'+g.color+';width:'+(statsSnapshot?rate:'0%')+'"></i></div><div class="type-grid">'+cards+'</div></section>';
+  return '<section class="genre-box" style="--genre:'+g.color+'"><div class="genre-heading"><h3>'+g.name+'</h3>'+(withStats?'<b>'+rate+'</b>':'')+'</div><p class="genre-description">'+g.style+'</p><div class="rate" aria-hidden="true"><i style="background:'+g.color+';width:'+(statsSnapshot?rate:'0%')+'"></i></div><div class="type-grid">'+cards+'</div></section>';
  }).join('');
- return groups+'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>';
+ return groups+(withStats?'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>':'');
 }
 function bindResultPages(r){
  const hero=$('resultContent').querySelector('.result-card');
@@ -1647,7 +1647,7 @@ function bindResultPages(r){
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  };
- const next=makeArrow('全タイプ一覧と診断統計を開く',false);
+ const next=makeArrow('全タイプ一覧を開く',false);
  const prev=makeArrow('自分の診断結果に戻る',true);
  hero.querySelector('.reveal-stage').append(next);
  let page=0;
@@ -1660,15 +1660,7 @@ function bindResultPages(r){
   page=dest;hero.hidden=page===1;extra.hidden=page===0;
   if(page===1){
    extra.innerHTML=resultOverview(r);extra.prepend(prev);
-   const before=statsSnapshot;
-   flushStats().then(()=>{
-    if(!extra.isConnected||page!==1||before===statsSnapshot)return;
-    const open=Array.from(extra.querySelectorAll('details'),d=>d.open);
-    const focused=document.activeElement===prev;
-    extra.innerHTML=resultOverview(r);extra.prepend(prev);
-    extra.querySelectorAll('details').forEach((d,i)=>{d.open=open[i]});
-    if(focused)prev.focus({preventScroll:true});
-   });
+
   }
 
   (page?prev:next).focus({preventScroll:true});
@@ -1683,7 +1675,17 @@ function bindResultPages(r){
  display(0);
 }
 
-function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section"><h3>カジノプレイヤー属性</h3>${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindResultPages(r);bindMatches();bindVenueAction();$('toast').textContent='';}
+function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><h2>${id.name}</h2></div><section class="section match attributes"><div role="tablist" aria-label="診断データ"><button type="button" role="tab" id="attributesTab" aria-controls="attributesPanel" aria-selected="true">あなたの属性</button><button type="button" role="tab" id="ratesTab" aria-controls="ratesPanel" aria-selected="false" tabindex="-1">みんなの診断割合</button></div><div role="tabpanel" id="attributesPanel" aria-labelledby="attributesTab">${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></div><div role="tabpanel" id="ratesPanel" aria-labelledby="ratesTab" hidden></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindResultPages(r);bindTabs(['friend','date']);bindTabs(['attributes','rates'],name=>{
+ if(name!=='rates')return;
+ const panel=$('ratesPanel');
+ function refresh(){
+  const open=[...panel.querySelectorAll('details')].map(d=>d.open);
+  panel.innerHTML=resultOverview(r,true);
+  panel.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+ }
+ refresh();const before=statsSnapshot;
+ flushStats().then(()=>{if(panel.isConnected&&before!==statsSnapshot)refresh()});
+ });bindVenueAction();$('toast').textContent='';}
 const publicUrl='https://odishblueblue-sudo.github.io/arrows-private-preview/';
 function shareText(){return `私のカジノプレイヤータイプは「${identity(state.result).name}」でした！\n\nあなたはどんなカジノプレイヤー？\nCASINO PLAYER TYPEで診断してみよう。`;}
 const message=()=>shareText()+'\n\n'+publicUrl;
