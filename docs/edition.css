@@ -1,62 +1,72 @@
 :root {
-  --paper: #f6f1e7;
-  --navy: #142939;
-  --brass: #ac864b;
-  --felt: #174d47;
-  --rule: #c8c3b5;
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 16px;
-  --s4: 24px;
-  --s5: 32px;
-  --display: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --table:#101920; --felt:#233e42; --mint:#d6fa77; --ivory:#fff4da; --coral:#ff967f;
+  --edge:#7c9293; --display:"Arial Black","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
 }
-body:has(#home.active), main:has(#home.active) {background:var(--paper);color:var(--navy)}
+body:has(#home.active),main:has(#home.active) {background:var(--table);color:var(--ivory)}
 main:has(#home.active)::before {display:none}
-body:has(.screen) header {background:var(--navy);border-bottom:2px solid var(--brass);box-shadow:none}
-header .diagnosis-name {font:600 12px Georgia,serif;letter-spacing:.13em;color:var(--paper)}
-header :is(#sound,#topBtn) {min-height:44px;border:0;border-radius:0;background:transparent;color:var(--paper)}
-#home .cover {margin:auto;max-width:1100px;padding:var(--s4) 0 var(--s5);display:grid;gap:var(--s4);align-items:center;text-align:left}
-#home .cover-photo {position:relative;isolation:isolate;overflow:hidden;border-radius:4px;background:var(--navy);aspect-ratio:2.4}
-.cover-photo img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 57%}
-.cover-photo span {position:absolute;inset:12px auto auto 12px;display:grid;place-content:center;text-align:center;background:var(--paper);color:var(--navy);border-radius:2px;width:32px;height:48px;font:600 18px/.9 Georgia,serif;box-shadow:0 2px 8px #0004}
+body:has(.screen) header {background:var(--table);border-bottom:1px solid #637274;box-shadow:none}
+header .diagnosis-name {font:800 12px/1 system-ui;letter-spacing:.12em}
+header :is(#sound,#topBtn) {min-height:44px;color:var(--ivory);background:transparent;border:0}
+#home .cover {max-width:1100px;margin:auto;display:grid;align-items:center;gap:16px;padding:16px 0 32px;text-align:left}
 .cover-copy {min-width:0}
-.edition-signature {color:var(--felt);font:600 20px/1 var(--display);border-bottom:1px solid var(--rule);padding-bottom:12px}
-.edition-signature i {font-size:14px;margin-left:4px;font-weight:400}
-#home .cover h1 {font:700 clamp(32px,8vw,54px)/1.26 var(--display);letter-spacing:-.055em;color:var(--navy);margin:var(--s3) 0;text-shadow:none}
-.cover h1 em {font-style:normal;color:var(--felt)}
-#home .cover p {text-shadow:none;color:var(--navy);margin:0;font-size:15px;line-height:1.65}
-.cover-data {display:flex;gap:var(--s5);margin:var(--s3) 0;padding:12px 0;border-block:1px solid var(--rule)}
-.cover-data div {display:flex;flex-direction:column-reverse;gap:2px}
-.cover-data dt {font:500 11px/1.4 system-ui,sans-serif;color:#555d5c}
-.cover-data dd {margin:0;font:500 24px/1.1 var(--display)}
-#home .cover #start,#home .cover #previousResult {width:100%;min-height:48px;margin:0 0 var(--s2);padding:12px 16px;border-radius:3px;animation:none;box-shadow:none}
-#home .cover #start {display:flex;align-items:center;justify-content:space-between;background:var(--felt);color:white;border:none}
-#home .cover #previousResult {border:1px solid var(--felt);color:var(--felt);background:none}
-#home .cover .cover-note {font-size:11px;color:#4c5556;line-height:1.55}
-#home .preview-jump {color:#475759}
-body:has(#home.active) footer {background:var(--paper);color:#465455}
-#profile .panel,#quiz .panel,#result .section,#result .result-card {border-radius:4px;border:1px solid #d5bc8955;border-top:3px solid var(--brass);box-shadow:none}
-#profile .panel,#quiz .panel {background:#102a36ed;padding:clamp(16px,5vw,32px)}
-#profile h2,#quiz .question h2,#result h2,#result .section h3,.edition-visit .copy h2 {font-family:var(--display)}
-#profile .option span {border-radius:3px}
-#profile .primary,#quiz .nav button,#result .share-row button,#result #retry {border-radius:3px;min-height:44px}
-#quiz .progress-head {border-bottom:1px solid #cab68d55;padding-bottom:var(--s2)}
-#result .result-card {background:#122e39e8}
-#result .section .kicker {color:#e8c998;letter-spacing:.15em}
-#result .section [role=tab] {min-height:44px;border-radius:3px}
-.edition-visit .copy:not(.contacts .copy) {padding:var(--s3);background:#102735ef;border-left:3px solid var(--brass);text-shadow:none}
+.edition-signature {font:900 clamp(22px,6vw,36px)/1 Georgia,serif;letter-spacing:-.06em;color:var(--mint)}
+.edition-signature i {font-weight:400}
+#home .cover h1 {font:900 clamp(29px,7.3vw,55px)/1.22 var(--display);letter-spacing:-.065em;color:var(--ivory);margin:12px 0;text-shadow:none}
+.cover h1 em {font-style:normal;color:var(--mint)}
+#home .cover p {text-shadow:none;color:#e0e9e1;font-size:14px;line-height:1.55;margin:0}
+.cover-data {display:flex;gap:20px;margin:14px 0;border-block:1px solid #607174;padding:9px 0}
+.cover-data div {display:flex;align-items:baseline;gap:5px;flex-direction:row-reverse}
+.cover-data dt {font-size:10px;color:#d4dfd8}
+.cover-data dd {margin:0;font:750 20px/1 system-ui;letter-spacing:-.06em}
+#home .cover #start,#home .cover #previousResult {min-height:48px;width:100%;margin:0 0 8px;border-radius:24px;padding:12px 20px}
+#home .cover #start {background:var(--mint);color:var(--table);display:flex;justify-content:space-between;align-items:center;animation:none;box-shadow:none;border:0}
+#home .cover #previousResult {color:var(--ivory);border:1px solid var(--edge);background:transparent}
+#home .cover .cover-note {font-size:11px;color:#b8c8c8}
+#home .preview-jump {color:#c3d0cb}
+body:has(#home.active) footer {background:var(--table)}
+.deck-stage {position:relative;display:block;width:100%;height:clamp(200px,31svh,330px);overflow:hidden;isolation:isolate;border-radius:48% 48% 16px 16px / 26% 26% 16px 16px;border:1px solid #62807c;color:var(--table);cursor:pointer;background:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 44px,#bde5c815 45px 46px,transparent 47px 64px),radial-gradient(ellipse at 50% 80%,#3c665d,#213c3e 70%);box-shadow:inset 0 0 0 5px #21383c}
+.deck-cards {position:absolute;inset:0 0 22px;display:grid;place-items:center}
+.deck-card {grid-area:1/1;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:78%;aspect-ratio:0.74;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--ivory);border:1px solid #152325;box-shadow:3px 7px 12px #111a;transform-origin:50% 85%;text-align:left}
+.deck-card.slot-2 {transform:translateX(65%) rotate(19deg);background:#ffbeae}
+.deck-card.slot-1 {transform:translateX(-65%) rotate(-19deg);background:#c8cfec}
+.deck-card.slot-0 {transform:rotate(-4deg);animation:deal-in .28s ease-out both}
+.deck-card img {width:100%;height:100%;object-fit:cover;border-radius:4px;background:#183139}
+.deck-rank {padding:0 0 3px;font:700 9px/1.2 ui-monospace,monospace}
+.deck-card strong {padding:4px 0 0;font:800 12px/1.1 system-ui}
+.deck-control {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#132b2b;color:#f3f7e8;border:1px solid #71978a;border-radius:24px;padding:4px 12px;font:600 11px/1.4 system-ui}
+@keyframes deal-in {from{transform:translateY(-14px) rotate(5deg);opacity:.3}}
+#profile .panel,#quiz .panel {border:1px solid #7d9590;border-top:5px solid var(--mint);border-radius:24px 24px 8px 8px;background:#152c30f5;padding:clamp(16px,4vw,32px);box-shadow:0 8px 0 -3px #586f60,0 14px 0 -6px #1f3439}
+#profile .option span {border-radius:20px;background:#20373a}
+#profile .option input:checked+span {background:var(--mint);color:var(--table)}
+#profile .primary,#quiz .primary {background:var(--mint);color:var(--table);border:0;border-radius:24px;min-height:44px}
+#quiz .progress-head {border-bottom:1px solid #78908a60;padding-bottom:8px}
+#quiz .track i {background:var(--mint)}
+#quiz .scale button {background:none;min-width:0;height:58px}
+#quiz .response-card {display:grid;place-items:center;margin:auto;width:86%;max-width:46px;height:44px;background:#fff2d8;border:1px solid #354747;border-radius:5px;color:#183835;box-shadow:0 3px #6b7e73;transition:transform .18s}
+#quiz button[data-v^="-"] .response-card {color:#7b3634;background:#ffceba}
+#quiz button[data-v="0"] .response-card {background:#dae4e3}
+#quiz .response-card span {font:800 clamp(10px,3vw,15px)/1 system-ui;letter-spacing:-.06em}
+#quiz button[aria-pressed="true"] .response-card {transform:translateY(-5px) rotate(-4deg);background:var(--mint);color:#122324;outline:2px solid var(--mint);outline-offset:2px}
+#result .result-card,#resultBackdrop~main #result .result-card {border-radius:18px;border:2px solid var(--ivory);background:linear-gradient(135deg,#193f3c,#112a33 65%);box-shadow:5px 5px 0 #99aa87}
+#result .result-card h2 {color:var(--mint);font-family:var(--display)}
+#result .result-card .type-code {color:#f5d6a8;letter-spacing:.1em}
+#result .section {border-radius:3px 18px 18px 3px;border:0;border-left:4px solid #8ea8a5}
+#result .section.attributes {border-left-color:var(--mint)}
+#result .section.game-card {border-left-color:var(--coral)}
+#result .section.venue {border-left-color:#e5c082}
+#result .section [role=tab] {min-height:44px;border-radius:24px}
+#result .section [role=tab][aria-selected=true] {background:var(--mint);color:var(--table)}
+.edition-visit .copy:not(.contacts .copy) {padding:16px 20px;background:#142d30ed;border-left:4px solid var(--mint);border-radius:0 18px 18px 0;text-shadow:none}
 .edition-visit .copy::before {display:none}
-.edition-visit .copy h2 {letter-spacing:.02em}
-.edition-visit .details {min-height:44px;color:#f7dda9}
-:where(button,a,input):focus-visible {outline:3px solid #db9b36;outline-offset:2px}
+.edition-visit .details {min-height:44px;color:var(--mint)}
+:where(button,a,input):focus-visible {outline:3px solid var(--coral);outline-offset:3px}
 @media(min-width:760px){
-  #home .cover {grid-template-columns:1.05fr 1fr;gap:clamp(32px,5vw,72px);padding:clamp(32px,6vh,64px) 24px}
-  #home .cover-photo {aspect-ratio:4/5}
-  #home .cover h1 {margin:var(--s4) 0}
-  .cover-data {margin:var(--s4) 0}
+  #home .cover {grid-template-columns:.96fr 1.04fr;padding:clamp(40px,9vh,100px) 24px;gap:clamp(32px,6vw,80px)}
+  .deck-stage {order:2;height:clamp(380px,55vh,540px)}
+  .deck-card {height:min(64%,19vw);padding:9px}
+  .deck-rank,.deck-control {font-size:13px}.deck-card strong {font-size:18px}
+  .deck-control {bottom:20px}
+  .cover-data {margin:24px 0;padding:16px 0}
 }
-@media(max-height:750px) and (max-width:759px){
-  #home .cover {padding-top:12px;gap:12px}
-  #home .cover-photo {aspect-ratio:3.4}
-}
+@media(max-width:355px){.cover-data{gap:12px}.cover-data dd{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.deck-card.slot-0{animation:none}#quiz .response-card{transition:none}}
