@@ -519,7 +519,7 @@ html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
 #gameRules form button{background:transparent;color:inherit;font:inherit;border:0;padding:4px 0;min-height:42px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;border-radius:0;box-shadow:none}
 #revealBackup{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
 #ratesPanel :is(.genre-heading b,.family summary small,.sub-row strong,.total-foot){font-family:system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.025em}#ratesPanel .type-grid{grid-template-columns:minmax(0,1fr)}
-</style><link rel="stylesheet" href="edition.css?v=card-table"></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="edition.css?v=type-fm"></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.65 0 -0.5 0 -0.09"/>
 </filter></defs></svg><div id="resultBackdrop" hidden aria-hidden="true"><div class="fade-pair"><img alt=""><img alt=""></div></div>
@@ -527,10 +527,11 @@ html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
 <header><div class="diagnosis-name">CASINO PLAYER TYPE</div><div class="brand" aria-label="Arrows カジノプレイヤータイプ診断"></div><button id="sound" aria-pressed="false" aria-label="BGMと効果音の切り替え">♪ 音 OFF</button><button id="topBtn" hidden>トップへ</button></header>
 <main>
 <section id="home" class="screen active"><div class="cover">
-<button class="deck-stage" id="deckPreview" type="button" aria-label="次のプレイヤータイプを試しめくり"><span class="deck-cards" aria-hidden="true"></span><span class="deck-control">カードをめくる　↻</span></button>
-<div class="cover-copy"><div class="edition-signature">CASINO <i>PLAYER TYPE</i></div>
-<h1>あなたの<br><em>プレイヤータイプ</em>は？</h1>
-<p class="cover-lead">24の質問に答えて、あなたの遊び方と<br>相性のいいゲームを見つけよう。</p>
+<section class="player" aria-label="16タイプを試聴するように見る"><div class="sleeve"><span class="side" aria-hidden="true">SIDE A</span><div class="record"><img id="recordFace" alt=""></div><span class="needle" aria-hidden="true"></span></div>
+<div class="tuner"><button type="button" id="prevType" aria-label="前のタイプ">←</button><div aria-live="polite"><small id="trackIndex"></small><strong id="trackTitle"></strong></div><button type="button" id="nextType" aria-label="次のタイプ">→</button></div><p id="trackLine"></p></section>
+<div class="cover-copy"><div class="edition-signature" aria-label="Type FM">TYPE<span>FM</span></div>
+<h1>あなたの遊び方を、<br><em>チューニング。</em></h1>
+<p class="cover-lead">24の質問で見つける、あなたのカジノプレイヤータイプと相性のいいゲーム。</p>
 <dl class="cover-data"><div><dt>基本タイプ</dt><dd>16</dd></div><div><dt>サブタイプ</dt><dd>48</dd></div><div><dt>所要時間</dt><dd>約3分</dd></div></dl>
 <button class="secondary" id="previousResult" hidden>診断結果を見る</button><button class="primary" id="start">無料で診断をはじめる <span aria-hidden="true">→</span></button>
 <p class="cover-note">カジノ経験は不要。娯楽目的のオリジナル性格診断です。勝率・賭けの能力や適性を示すものではありません。</p>
@@ -967,7 +968,7 @@ function renderQuestion(){const i=state.index;
    $('question').animate?.([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],180);
   }
  }
- questionPhoto(i);if(i>=21&&!state.questions[i])state.questions[i]=adaptiveQuestion(i,state.questions,state.answers);const q=state.questions[i];$('soundHint').hidden=i!==23;$('usualHint').hidden=i===23;$('counter').textContent=`${i+1} / 24`;$('progress').style.width=`${(i+1)/24*100}%`;$('phase').textContent=i<12?'PERSONALITY':i<21?'LIFESTYLE':'YOUR STYLE';$('qLabel').textContent=`QUESTION ${String(i+1).padStart(2,'0')}`;$('question').textContent=q.text;$('back').textContent=i===0?'← プロフィール':'← 戻る';$('next').textContent=i===23?'結果を見る　→':'次の質問　→';$('scale').innerHTML=[3,2,1,0,-1,-2,-3].map(v=>`<button type="button" data-v="${v}" aria-label="${labels[v]}" aria-pressed="${state.answers[i]===v}"><span class="response-card"><span aria-hidden="true">${v>0?'+'.repeat(v):v<0?'−'.repeat(-v):'＝'}</span></span></button>`).join('');$('scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.v)));$('answerText').textContent=labels[state.answers[i]]||'回答を選んでください';$('next').disabled=state.answers[i]===undefined;}
+ questionPhoto(i);if(i>=21&&!state.questions[i])state.questions[i]=adaptiveQuestion(i,state.questions,state.answers);const q=state.questions[i];$('soundHint').hidden=i!==23;$('usualHint').hidden=i===23;$('counter').textContent=`${i+1} / 24`;$('progress').style.width=`${(i+1)/24*100}%`;$('phase').textContent=i<12?'PERSONALITY':i<21?'LIFESTYLE':'YOUR STYLE';$('qLabel').textContent=`QUESTION ${String(i+1).padStart(2,'0')}`;$('question').textContent=q.text;$('back').textContent=i===0?'← プロフィール':'← 戻る';$('next').textContent=i===23?'結果を見る　→':'次の質問　→';$('scale').innerHTML=[3,2,1,0,-1,-2,-3].map(v=>`<button type="button" data-v="${v}" aria-label="${labels[v]}" aria-pressed="${state.answers[i]===v}"><span class="response-card" style="--level:${4+v}"><span aria-hidden="true"></span></span></button>`).join('');$('scale').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.v)));$('answerText').textContent=labels[state.answers[i]]||'回答を選んでください';$('next').disabled=state.answers[i]===undefined;}
 function choose(v){ping(v);const i=state.index;
  if(state.answers[i]!==v){state.answers[i]=v;state.answers.length=i+1;state.questions.length=Math.max(21,i+1);}renderQuestion();}
 $('next').onclick=()=>{if(state.answers[state.index]===undefined)return;if(state.index===23){state.result=calculate(state.questions,state.answers);saveLatestResult();recordDiagnosis(state.result);revealResult();}else{state.index++;renderQuestion();$('question').focus({preventScroll:true});}};
@@ -1837,21 +1838,16 @@ document.addEventListener('click',event=>{
 });
 </script><script>
 (() => {
- const button=document.getElementById('deckPreview'),cards=button.querySelector('.deck-cards');
- const order=['IBSE','ACME','ACSR',...Object.keys(TYPES).filter(code=>!['IBSE','ACME','ACSR'].includes(code))];
- let first=0;
- function deal(){
-  cards.replaceChildren();
-  for(let slot=2;slot>=0;slot--){
-   const index=(first+slot)%order.length,code=order[index],card=document.createElement('span');
-   card.className='deck-card slot-'+slot;
-   const rank=document.createElement('span'),face=document.createElement('img'),name=document.createElement('strong');
-   rank.className='deck-rank';rank.textContent=['♠','♥','♣','♦'][index%4]+'　'+code;
-   face.src=portraitSrc(code,index%3,1);face.alt='';name.textContent=TYPES[code][0];
-   card.append(rank,face,name);cards.append(card);
-  }
-  button.setAttribute('aria-label',TYPES[order[first]][0]+'。次のプレイヤータイプを試しめくり');
+ const lineup=['IBSE','ACME','ACSR',...Object.keys(TYPES).filter(code=>!['IBSE','ACME','ACSR'].includes(code))];
+ let track=0;
+ function tune(step){
+  track=(track+step+lineup.length)%lineup.length;
+  const code=lineup[track],type=TYPES[code];
+  $('recordFace').src=portraitSrc(code,track%3,1);
+  $('trackIndex').textContent=String(track+1).padStart(2,'0')+' / '+lineup.length+'　'+code;
+  $('trackTitle').textContent=type[0];$('trackLine').textContent=type[2];
+  document.querySelector('.record').style.setProperty('--angle',track*33+'deg');
  }
- button.addEventListener('click',()=>{first=(first+1)%order.length;deal()});deal();
+ $('prevType').onclick=()=>tune(-1);$('nextType').onclick=()=>tune(1);tune(0);
 })();
 </script></body></html>
