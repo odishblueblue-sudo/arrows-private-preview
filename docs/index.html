@@ -136,7 +136,7 @@ body,header,#result .result-card,#result .venue{background:var(--bg)}
  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)
 }
 #quiz .question h2,#quiz .scale-label{text-shadow:0 1px 5px #060e1b}
-#result .section{margin-top:14px;padding:clamp(17px,4vw,26px)}
+#result .section{--section-pad:clamp(17px,4vw,26px);margin-top:14px;padding:var(--section-pad)}
 #result .section>h3{margin-bottom:11px;line-height:1.45}
 #result .section p{line-height:1.72;margin-block:7px}
 #result .section p:last-child{margin-bottom:0}
@@ -460,7 +460,7 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 </style><style>
 .subtype-key{margin-inline:-8px}
 .subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
-.game-title{--motif:clamp(72px,22vw,108px);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title .game-motif{grid-column:1;justify-self:end;width:var(--motif);max-width:none;height:auto;margin-inline-end:4px}.game-title h4{grid-column:2;margin:0;font-size:clamp(14px,min(6vw,(100cqi - 2 * var(--motif) - 8px) / 7),32px)}.game-title .game-help{grid-column:3;justify-self:start}
+.game-title{--motif:clamp(72px,22vw,108px);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title .game-motif{grid-column:1;justify-self:center;width:var(--motif);max-width:none;height:auto;transform:translateX(calc(var(--section-pad) / -2))}.game-title h4{grid-column:2;margin:0;font-size:clamp(14px,min(6vw,(100cqi - 2 * var(--motif) - 8px) / 7),32px)}.game-title .game-help{grid-column:3;justify-self:start}
 .game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
 .game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:0;background:linear-gradient(145deg,#536679ad,#24374a99 75%);box-shadow:none;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#182a38;border:1px solid #b99a66;border-radius:18px}
