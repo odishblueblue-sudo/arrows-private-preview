@@ -92,7 +92,8 @@ body:has(:is(#quiz,#profile).active) footer{display:none}
 #result .result-card h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(23px,6.5vw,36px);margin:8px auto 12px;line-height:1.42;letter-spacing:.04em}
 #result .pill{border:0;padding:0;margin:0;font-size:12px;letter-spacing:.04em}
 #result #switchArt{margin:10px auto 0;color:#a6b5c2;text-decoration-color:#647789;font-size:11px}
-#result .section{margin-top:20px;padding:clamp(20px,5vw,34px);border-radius:19px;border:1px solid #a1b9d326;background:linear-gradient(150deg,#15283a,#101d2d);box-shadow:0 6px 24px #0002}
+#result :where(.share-row button,#retry,.section){border-radius:19px;border:1px solid #a1b9d326;background:linear-gradient(150deg,#15283a,#101d2d);box-shadow:0 6px 24px #0002}
+#result .section{margin-top:20px;padding:clamp(20px,5vw,34px)}
 #result .section>h3{font-size:clamp(17px,4.5vw,21px);line-height:1.55;letter-spacing:.035em;margin:0 0 16px;color:#f3d68d}
 #result .section p{font-size:15px;line-height:1.95;letter-spacing:.025em;color:#e3e9ed;line-break:strict}
 
@@ -161,7 +162,7 @@ body:has(:is(#home,#profile,#quiz,#result).active) .diagnosis-name{display:block
 #resultBackdrop{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:#091524}
 #resultBackdrop img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 #resultBackdrop:after{z-index:2;content:"";position:absolute;inset:0;background:#07132666}
-body:has(#resultBackdrop:not([hidden])) #result .section{background:rgba(10,22,38,.81)}
+body:has(#resultBackdrop:not([hidden])) #result :where(.section,.share-row button,#retry){background:rgba(10,22,38,.81)}
 body:has(#resultBackdrop:not([hidden])) #result .result-card{background:rgba(10,22,38,.75)}
 
 /* Center the card independently of the header and the hint below it. */
@@ -459,7 +460,7 @@ main:has(#home.active)::before{content:'';position:absolute;inset:0;z-index:-1;b
 </style><style>
 .subtype-key{margin-inline:-8px}
 .subtype-key dl{grid-template-columns:max-content minmax(0,1fr);column-gap:7px}
-.game-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title .game-motif{grid-column:1;justify-self:end;width:clamp(36px,11vw,54px);max-width:100%;height:auto;margin-inline-end:4px}.game-title h4{grid-column:2;margin:0}.game-title .game-help{grid-column:3;justify-self:start}
+.game-title{--motif:clamp(72px,22vw,108px);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.game-title .game-motif{grid-column:1;justify-self:end;width:var(--motif);max-width:none;height:auto;margin-inline-end:4px}.game-title h4{grid-column:2;margin:0;font-size:clamp(14px,min(6vw,(100cqi - 2 * var(--motif) - 8px) / 7),32px)}.game-title .game-help{grid-column:3;justify-self:start}
 .game-title .game-help{border:0;background:transparent;color:#fff2ce;width:44px;height:44px;display:grid;place-items:center;padding:0;position:relative;isolation:isolate;font:bold 18px Georgia}
 .game-help::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;border-radius:50%;border:0;background:linear-gradient(145deg,#536679ad,#24374a99 75%);box-shadow:none;backdrop-filter:blur(5px)}
 #gameRules{width:min(90vw,440px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:#f5f0e6;background:#182a38;border:1px solid #b99a66;border-radius:18px}
@@ -540,7 +541,7 @@ header #sound[aria-pressed=true] {
   color: #192332;
   min-height: 46px;
 }
-#home #previousResult, #quiz #back, #result .share-row button, #result #retry {
+#home #previousResult, #quiz #back {
   border: 1px solid var(--control-edge);
   border-radius: 10px;
   background: var(--control-fill);
@@ -566,6 +567,7 @@ header #sound[aria-pressed=true] {
   border: 1px solid #526171;
 }
 #quiz .nav {gap: 8px}
+#quiz .nav #back, #quiz .nav #next {min-height:50px}
 #quiz .scale button[aria-pressed=true] .circle {
   outline: 2px solid #f6e6c5;
   outline-offset: 2px;
@@ -579,12 +581,13 @@ header #sound[aria-pressed=true] {
 }
 #result .share-row {gap: 8px}
 #result .actions {margin-top: 8px}
+#result :is(.share-row button,#retry):active {box-shadow:inset 0 0 0 1px var(--action-gold)}
 :is(#home,#profile,#quiz,#result) :is(.primary,.secondary,[role=tab]):focus-visible {
   outline: 2px solid #ffe1a5;
   outline-offset: 3px;
 }
 @media (hover:hover) {
-  :is(#home #previousResult,#quiz #back,#result .share-row button,#result #retry):hover {
+  :is(#home #previousResult,#quiz #back):hover {
     background: #23394d;
     border-color: #b5bdc5;
   }
