@@ -514,7 +514,7 @@ html:has(#gameRules[open]){overflow:hidden;overscroll-behavior:none}
 
 #gameRules{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:env(safe-area-inset-top) 0 max(12px,env(safe-area-inset-bottom))}
 #gameRules::backdrop{background:transparent;backdrop-filter:blur(5px)}
-#gameRules[open]{align-items:center;justify-items:center}
+#gameRules[open]{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;align-items:center;justify-items:center}
 #gameRules .rule-panel{width:min(100%,560px);max-height:100%;overflow:hidden}
 #gameRules .rule-panel::before{display:none}
 #gameRules form button{background:transparent;color:inherit;font:inherit;border:0;padding:4px 0;min-height:42px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;border-radius:0;box-shadow:none}
@@ -1897,6 +1897,25 @@ function renderRuleScene(index){
  ruleButtons[1].disabled=ruleIndex===steps.length-1;
 }
 for(const button of ruleButtons)button.addEventListener('click',()=>renderRuleScene(ruleIndex+Number(button.dataset.step)));
+let ruleSwipe=null;
+rulesDialog.addEventListener('touchstart',event=>{
+ const touch=event.touches[0];
+ ruleSwipe=event.touches.length===1&&!event.target.closest('button')
+  ? {id:touch.identifier,x:touch.clientX,y:touch.clientY} : null;
+},{passive:true});
+rulesDialog.addEventListener('touchend',event=>{
+ const start=ruleSwipe;
+ ruleSwipe=null;
+ if(!start||event.touches.length)return;
+ const touch=Array.from(event.changedTouches).find(t=>t.identifier===start.id);
+ if(!touch)return;
+ const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+ if(Math.abs(dx)<44||Math.abs(dx)<1.5*Math.abs(dy))return;
+ const button=ruleButtons[dx<0?1:0];
+ if(!button.disabled)button.click();
+},{passive:true});
+rulesDialog.addEventListener('touchcancel',()=>{ruleSwipe=null});
+rulesDialog.addEventListener('close',()=>{ruleSwipe=null});
 rulesDialog.addEventListener('keydown',event=>{
  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();renderRuleScene(ruleIndex+(event.key==='ArrowRight'?1:-1));}
 });
