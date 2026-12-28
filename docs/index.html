@@ -1657,6 +1657,7 @@ const previewGenres=[
  {name:'テーブルメイト',color:'#8cbad8',style:'同じ卓で笑い合った瞬間を、いちばんよく覚えている。',codes:['ICSR','IBSE','ICSE','ICMR']}
 ];
 const statsEndpoint='https://arrows-diagnosis-stats.odishblueblue.workers.dev/stats';
+const isStatsOrigin=['https://casino-player-type.pages.dev','https://odishblueblue-sudo.github.io'].includes(location.origin);
 const statsPrefix='arrows.stats.pending.';
 const pendingStats=new Map();
 let statsRunId, statsSnapshot=null, statsSync=null;
@@ -1664,8 +1665,7 @@ function flushStats(){
  if(!statsEndpoint)return Promise.resolve();
  if(statsSync)return statsSync;
  statsSync=(async()=>{
-  const official=location.origin==='https://odishblueblue-sudo.github.io';
-  if(official){
+  if(isStatsOrigin){
    try{
     for(const key of Object.keys(localStorage)){
      if(key.startsWith(statsPrefix)){
@@ -1688,7 +1688,7 @@ function flushStats(){
    }
    statsSnapshot=snapshot;
   };
-  if(official && pendingStats.size){
+  if(isStatsOrigin && pendingStats.size){
    for(const [id,entry] of pendingStats){
     await request(entry);
     pendingStats.delete(id);
@@ -1699,7 +1699,7 @@ function flushStats(){
  return statsSync;
 }
 function recordDiagnosis(result){
- if(!statsEndpoint||location.origin!=='https://odishblueblue-sudo.github.io'||!statsRunId)return;
+ if(!statsEndpoint||!isStatsOrigin||!statsRunId)return;
  const entry={id:statsRunId,type:result.code,subtype:result.sub};
  statsRunId=null;pendingStats.set(entry.id,entry);
  try{localStorage.setItem(statsPrefix+entry.id,JSON.stringify(entry))}catch{}
@@ -1733,7 +1733,7 @@ function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails
  refresh();const before=statsSnapshot;
  flushStats().then(()=>{if(panel.isConnected&&before!==statsSnapshot)refresh()});
  });bindVenueAction();$('toast').textContent='';}
-const publicUrl='https://odishblueblue-sudo.github.io/arrows-private-preview/';
+const publicUrl='https://casino-player-type.pages.dev/';
 function shareText(){return `私のカジノプレイヤータイプは「${identity(state.result).name}」でした！\n\nあなたはどんなカジノプレイヤー？\nCASINO PLAYER TYPEで診断してみよう。`;}
 const message=()=>shareText()+'\n\n'+publicUrl;
 async function copyResult(value){
@@ -1835,7 +1835,7 @@ $('demoResult').onclick=()=>{
  state.result=calculate(state.questions,state.answers);
  revealResult();
 };
-if(statsEndpoint && location.origin==='https://odishblueblue-sudo.github.io'){
+if(statsEndpoint && isStatsOrigin){
  try{if(Object.keys(localStorage).some(k=>k.startsWith(statsPrefix)))flushStats()}catch{}
 }
 startOpeningMusic();
