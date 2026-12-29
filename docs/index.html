@@ -162,7 +162,7 @@ body:has(:is(#home,#profile,#quiz,#result).active) .diagnosis-name{display:block
 #resultBackdrop{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:#091524}
 #resultBackdrop img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 #resultBackdrop:after{z-index:2;content:"";position:absolute;inset:0;background:#07132666}
-#home :is(#start,#previousResult){background:rgba(83,68,37,.81)}
+
 body:has(#resultBackdrop:not([hidden])) #result :where(.section,.share-row button,#retry){background:rgba(10,22,38,.81)}
 body:has(#resultBackdrop:not([hidden])) #result .result-card{background:rgba(10,22,38,.75)}
 
@@ -281,8 +281,8 @@ body:has(#quiz.active) #quizPhotos:has(canvas.ready) img.current,#resultBackdrop
 #result .genre-box .genre-heading{display:flex;align-items:baseline;justify-content:flex-start;gap:.5em;background:transparent;border:0;height:auto;padding:0;margin:8px 0 4px}
 #result .genre-heading h3{font-size:clamp(13px,3.5vw,16px);line-height:1.3}
 #result .genre-heading p{font-size:clamp(11px,3vw,13px);line-height:1.45;margin:0;background:none}
-body:has(#result.active) #result .section:is(.game-card,.venue){border:1px solid #b99658;background:radial-gradient(ellipse at 8% 0%,#9c79364f,transparent 60%),linear-gradient(135deg,#362c20df,#201e21df 51%,#403323df);box-shadow:inset 0 1px 0 #fbe2a84a,0 6px 20px #030b1640}
-body:has(#result.active) #result .section.venue{background:radial-gradient(ellipse at 95% 0%,#b99a554a,transparent 65%),linear-gradient(125deg,#26261ddf,#1c2024df 48%,#382d1fdf)}
+#home :is(#previousResult,#start),body:has(#result.active) #result .section:is(.game-card,.venue){border:1px solid #b99658;background:radial-gradient(ellipse at 8% 0%,#9c79364f,transparent 60%),linear-gradient(135deg,#362c20df,#201e21df 51%,#403323df);box-shadow:inset 0 1px 0 #fbe2a84a,0 6px 20px #030b1640}
+#home #start,body:has(#result.active) #result .section.venue{background:radial-gradient(ellipse at 95% 0%,#b99a554a,transparent 65%),linear-gradient(125deg,#26261ddf,#1c2024df 48%,#382d1fdf)}
 </style><style>
 .wall-card{width:12.7%}.wall-card span{font-size:2.2cqw}.wall-card i{font-size:2.6cqw}.wall-card i:only-of-type{font-size:4.5cqw}
 #loading.active{position:fixed;inset:0;z-index:100;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,#27374a,#0b192b 58%,#07111c)}
