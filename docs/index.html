@@ -587,7 +587,8 @@ header #sound[aria-pressed=true] {
   background: #e5c48612;
   border-bottom-color: var(--action-gold);
 }
-#result .share-row {gap: 8px}
+#result .share-row {gap:8px;grid-template-columns:1fr 1fr}
+#result .share-row #save{grid-column:1/-1}
 #result .actions {margin-top: 8px}
 #result :is(.share-row button,#retry):active {box-shadow:inset 0 0 0 1px var(--action-gold)}
 :is(#home,#profile,#quiz,#result) :is(.primary,.secondary,[role=tab]):focus-visible {
@@ -611,7 +612,7 @@ header #sound[aria-pressed=true] {
 <section id="profile" class="screen"><div class="panel"><div class="kicker">STEP 01 / PROFILE</div><h2>あなたについて</h2><fieldset class="field"><legend>性別</legend><div class="options" id="genderOpts"></div></fieldset><fieldset class="field"><legend>年齢</legend><div class="options" id="ageOpts"></div></fieldset><button id="begin" class="primary" disabled>質問へ進む　→</button><p class="fine">性別・年齢だけで性格を判定することはありません。入力内容はサーバーに送信されません。</p></div></section>
 <section id="quiz" class="screen"><div class="panel"><div class="progress-head"><span class="kicker" id="phase">PERSONALITY TEST</span><span id="counter"></span></div><div class="track"><i id="progress"></i></div><div class="question"><span class="kicker" id="qLabel"></span><h2 id="question" tabindex="-1"></h2></div><div class="scale-label"><b>そう思う</b><span>どちらでもない</span><b>そう思わない</b></div><div id="scale" class="scale" role="group" aria-label="7段階の回答"></div><div class="answer-text" id="answerText" aria-live="polite">回答を選んでください</div><div class="nav"><button class="secondary" id="back">← 戻る</button><button class="primary" id="next" disabled>次の質問　→</button></div><div class="quiz-note"><span id="usualHint">普段の自分に一番近いものを選んでください。</span><span id="soundHint" hidden>上部の「♪ 音」で発表音を切り替えられます。</span></div></div></section>
 <section id="loading" class="screen"><video id="cardRevealFilm" src="card-reveal-60fps.mp4" preload="none" playsinline muted aria-hidden="true"></video><canvas id="revealBackup" width="720" height="1280" hidden aria-hidden="true"></canvas><h2 id="cardRevealCaption" role="status">あなたのカジノタイプは…</h2></section>
-<section id="result" class="screen"><div id="resultContent"></div><div class="share-row"><button class="secondary" id="share">結果をシェア</button><button class="secondary" id="save">結果カードを保存</button></div><div class="toast" id="toast" role="status"></div><img hidden id="cardPreview" alt="保存用の診断結果カード"><div class="actions"><button class="secondary" id="retry">もう一度診断する</button></div><p class="fine">本診断は娯楽用の独自コンテンツであり、心理学的な検証を行ったMBTI検査ではありません。表示の割合は回答傾向です。実際のゲームの勝率・能力とは無関係です。</p></section>
+<section id="result" class="screen"><div id="resultContent"></div><div class="share-row"><button class="secondary" id="shareX">Xでシェア</button><button class="secondary" id="share">その他の共有</button><button class="secondary" id="save">結果カードを保存</button></div><div class="toast" id="toast" role="status"></div><img hidden id="cardPreview" alt="保存用の診断結果カード"><div class="actions"><button class="secondary" id="retry">もう一度診断する</button></div><p class="fine">本診断は娯楽用の独自コンテンツであり、心理学的な検証を行ったMBTI検査ではありません。表示の割合は回答傾向です。実際のゲームの勝率・能力とは無関係です。</p></section>
 </main><footer>CASINO TYPE / ORIGINAL ENTERTAINMENT DIAGNOSIS</footer>
 
 
@@ -1408,9 +1409,10 @@ function venueAction(r){
 function bindVenueAction(){
  if(!venuePage)document.querySelector('.venue-invite button').onclick=()=>{$('venueStatus').textContent='店舗紹介ページは準備中です';};
 }
+function dateMatchCode(r){return (r.code[0]==='A'?'I':'A')+r.code.slice(1)}
 function matches(r,friend){
  const [mind,pace,company,place]=r.code;
- const date=(mind==='A'?'I':'A')+pace+company+place;
+ const date=dateMatchCode(r);
  const together=company==='S';
  const explore=place==='E';
  const planned=pace==='C';
@@ -1742,12 +1744,17 @@ function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails
  flushStats().then(()=>{if(panel.isConnected&&before!==statsSnapshot)refresh()});
  });bindVenueAction();$('toast').textContent='';}
 const publicUrl='https://casino-player-type.pages.dev/';
-function shareText(){
- const result=state.result;
+function shareText(result=state.result){
  const genre=previewGenres.find(g=>g.codes.includes(result.code));
  const {game}=resultDetails(result);
  return `私は、${genre.sharePhrase}、生粋の${game}プレイヤーでした！\n\nあなたはどんなプレイヤー？\nカジノプレイヤータイプ診断`;
 }
+$('shareX').onclick=()=>{
+ const intent=new URL('https://twitter.com/intent/tweet');
+ intent.searchParams.set('text',shareText());
+ intent.searchParams.set('url',publicUrl);
+ window.open(intent.href,'_blank','noopener,noreferrer');
+};
 const message=()=>shareText()+'\n\n'+publicUrl;
 async function copyResult(value){
  try{await navigator.clipboard.writeText(value);$('toast').textContent='コピーしました。'}
@@ -1773,9 +1780,27 @@ $('share').onclick=async()=>{
 async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1125;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,900,1125);grad.addColorStop(0,'#294148');grad.addColorStop(1,'#101b24');ctx.fillStyle=grad;ctx.fillRect(0,0,900,1125);ctx.strokeStyle='#e4c287';ctx.lineWidth=3;ctx.strokeRect(27,27,846,1071);ctx.textAlign='center';ctx.fillStyle='#e4c287';ctx.font='bold 32px Georgia';ctx.fillText('CASINO PLAYER TYPE',450,92);const classic=classicArt;
  const url=classic?URL.createObjectURL(new Blob([avatar(r.code,state.g,state.a)],{type:'image/svg+xml;charset=utf-8'})):portraitSrc(r.code,state.g,state.a);
  try{const img=new Image();img.src=url;await img.decode();
- if(classic)ctx.drawImage(img,95,110,710,675);
- else{ctx.save();ctx.beginPath();ctx.arc(450,449,333,0,Math.PI*2);ctx.clip();ctx.drawImage(img,117,116,666,666);ctx.restore();}
- }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 30px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,841,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 72px sans-serif';ctx.fillText(identity(r).name,450,940,790);
+ if(classic)ctx.drawImage(img,238,113,424,405);
+ else{ctx.save();ctx.beginPath();ctx.arc(450,316,199,0,Math.PI*2);ctx.clip();ctx.drawImage(img,251,117,398,398);ctx.restore();}
+ }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 30px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,561,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 53px sans-serif';ctx.fillText(identity(r).name,450,632,794);
+ const genre=previewGenres.find(g=>g.codes.includes(r.code));
+ ctx.font='bold 27px sans-serif';ctx.fillStyle='#e4c287';
+ ctx.fillText('ジャンル　'+genre.name,450,681,790);
+ const [statement,invitation]=shareText(r).split('\n\n');
+ const split=statement.indexOf('、生粋の')+1;
+ ctx.fillStyle='#f5f0e6';ctx.font='30px sans-serif';
+ ctx.fillText(statement.slice(0,split),450,744,790);
+ ctx.fillText(statement.slice(split),450,787,790);
+ ctx.font='22px sans-serif';ctx.fillStyle='#c0d0cc';
+ ctx.fillText(invitation.replace('\n','　'),450,834,790);
+ ctx.strokeStyle='#897a59';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(84,861);ctx.lineTo(816,861);ctx.stroke();
+ const pair=[['永遠の親友',resultDetails(r).companion],['生涯の恋人',dateMatchCode(r)]];
+ pair.forEach(([label,code],i)=>{
+  const x=258+i*384;
+  ctx.fillStyle='#e4c287';ctx.font='24px sans-serif';ctx.fillText(label,x,903);
+  ctx.fillStyle='#f5f0e6';ctx.font='bold 28px sans-serif';
+  ctx.fillText(code+'　'+TYPES[code][0],x,950,359);
+ });
  
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
