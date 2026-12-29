@@ -145,7 +145,7 @@ body,header,#result .result-card,#result .venue{background:var(--bg)}
 #result .venue-link{margin-top:16px}
 
 #profile .panel{
- background:linear-gradient(155deg,rgba(10,22,38,.55),rgba(6,16,29,.66));
+ background:linear-gradient(155deg,rgba(10,22,38,.28),rgba(6,16,29,.36));
  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
  border-color:#eed29255
 }
@@ -187,7 +187,7 @@ body:has(#quiz.active) #quizPhotos:after{background:none}
  mask-image:var(--edge),var(--side);mask-composite:intersect
 }
 body:has(#quiz.active) #quizPhotos img.current{opacity:.76}
-#quiz.active .panel{background:linear-gradient(155deg,rgba(10,22,38,.46),rgba(6,16,29,.56))}
+#quiz.active .panel{background:linear-gradient(155deg,rgba(10,22,38,.28),rgba(6,16,29,.36));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 #resultBackdrop{background:var(--bg);height:100dvh}
 #resultBackdrop .fade-pair{position:absolute;inset:0;isolation:isolate}
 #resultBackdrop img{mix-blend-mode:plus-lighter}
@@ -552,6 +552,12 @@ header #sound[aria-pressed=true] {
 #home :is(#previousResult,#start){position:relative;min-height:48px;padding-inline:54px;text-align:center;color:var(--ink)}
 #home .start-label{position:relative;display:inline-block}
 #home #start .start-arrow{position:absolute;left:calc(100% + .45em);top:50%;transform:translateY(-50%);width:1em;height:.84em;background:#fff;clip-path:polygon(0 35%,55% 35%,55% 0,100% 50%,55% 100%,55% 65%,0 65%)}
+/* Controls sit on an already tinted panel, so their fills need less ink than result cards. */
+:is(#profile,#quiz){
+  --story-fill:rgba(10,22,38,.52);
+  --game-fill:radial-gradient(ellipse at 8% 0%,#9c793638,transparent 60%),linear-gradient(135deg,#362c2094,#201e2194 51%,#40332394);
+}
+:is(#profile,#quiz) .panel{text-shadow:0 1px 3px #06101d}
 #profile .field legend {margin-bottom: 8px}
 #profile .option input + span, #profile #begin, #quiz .nav :is(#back,#next) {
   background: var(--story-fill);
