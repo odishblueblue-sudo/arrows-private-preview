@@ -1659,10 +1659,10 @@ function sparks(count){
 }
 
 const previewGenres=[
- {name:'スタックビルダー',color:'#91c8aa',style:'手元のチップが少しずつ積み上がるのが楽しい。',codes:['ACSR','ACMR','ABMR','ACSE']},
- {name:'切り札の策士',color:'#d7b26e',style:'卓の流れを読み、自分で選んだ一局に踏み込む。',codes:['ACME','ABME','ABSE','ABSR']},
- {name:'オールインスター',color:'#da9a98',style:'チップの山が動く、大きな一手に胸が高鳴る。',codes:['IBME','IBSR','ICME','IBMR']},
- {name:'テーブルメイト',color:'#8cbad8',style:'同じ卓で笑い合った瞬間を、いちばんよく覚えている。',codes:['ICSR','IBSE','ICSE','ICMR']}
+ {name:'スタックビルダー',sharePhrase:'コツコツとチップを積み上げる',color:'#91c8aa',style:'手元のチップが少しずつ積み上がるのが楽しい。',codes:['ACSR','ACMR','ABMR','ACSE']},
+ {name:'切り札の策士',sharePhrase:'卓の流れを読む',color:'#d7b26e',style:'卓の流れを読み、自分で選んだ一局に踏み込む。',codes:['ACME','ABME','ABSE','ABSR']},
+ {name:'オールインスター',sharePhrase:'大勝負の瞬間にいちばんワクワクする',color:'#da9a98',style:'チップの山が動く、大きな一手に胸が高鳴る。',codes:['IBME','IBSR','ICME','IBMR']},
+ {name:'テーブルメイト',sharePhrase:'同じ卓のみんなと盛り上がるのが大好きな',color:'#8cbad8',style:'同じ卓で笑い合った瞬間を、いちばんよく覚えている。',codes:['ICSR','IBSE','ICSE','ICMR']}
 ];
 const statsEndpoint='https://arrows-diagnosis-stats.odishblueblue.workers.dev/stats';
 const isStatsOrigin=['https://casino-player-type.pages.dev','https://odishblueblue-sudo.github.io'].includes(location.origin);
@@ -1742,7 +1742,12 @@ function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails
  flushStats().then(()=>{if(panel.isConnected&&before!==statsSnapshot)refresh()});
  });bindVenueAction();$('toast').textContent='';}
 const publicUrl='https://casino-player-type.pages.dev/';
-function shareText(){return `私のカジノプレイヤータイプは「${identity(state.result).name}」でした！\n\nあなたはどんなカジノプレイヤー？\nCASINO PLAYER TYPEで診断してみよう。`;}
+function shareText(){
+ const result=state.result;
+ const genre=previewGenres.find(g=>g.codes.includes(result.code));
+ const {game}=resultDetails(result);
+ return `私は${genre.sharePhrase}、生粋の${game}プレイヤーでした！\n\nあなたはどんなプレイヤー？\nカジノプレイヤータイプ診断`;
+}
 const message=()=>shareText()+'\n\n'+publicUrl;
 async function copyResult(value){
  try{await navigator.clipboard.writeText(value);$('toast').textContent='コピーしました。'}
