@@ -587,8 +587,9 @@ header #sound[aria-pressed=true] {
   background: #e5c48612;
   border-bottom-color: var(--action-gold);
 }
-#result .share-row {gap:8px;grid-template-columns:1fr 1fr}
-#result .share-row #save{grid-column:1/-1}
+#result .share-row {gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#result .share-row button{display:grid;place-items:center;color:#efd9ad}
+#result .share-row svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #result .actions {margin-top: 8px}
 #result :is(.share-row button,#retry):active {box-shadow:inset 0 0 0 1px var(--action-gold)}
 :is(#home,#profile,#quiz,#result) :is(.primary,.secondary,[role=tab]):focus-visible {
@@ -626,7 +627,7 @@ header #sound[aria-pressed=true] {
 <section id="profile" class="screen"><div class="panel"><div class="kicker">STEP 01 / PROFILE</div><h2>あなたについて</h2><fieldset class="field"><legend>性別</legend><div class="options" id="genderOpts"></div></fieldset><fieldset class="field"><legend>年齢</legend><div class="options" id="ageOpts"></div></fieldset><button id="begin" class="primary" disabled>質問へ進む　→</button><p class="fine">性別・年齢だけで性格を判定することはありません。入力内容はサーバーに送信されません。</p></div></section>
 <section id="quiz" class="screen"><div class="panel"><div class="progress-head"><span class="kicker" id="phase">PERSONALITY TEST</span><span id="counter"></span></div><div class="track"><i id="progress"></i></div><div class="question"><span class="kicker" id="qLabel"></span><h2 id="question" tabindex="-1"></h2></div><div class="scale-label"><b>そう思う</b><span>どちらでもない</span><b>そう思わない</b></div><div id="scale" class="scale" role="group" aria-label="7段階の回答"></div><div class="answer-text" id="answerText" aria-live="polite">回答を選んでください</div><div class="nav"><button class="secondary" id="back">← 戻る</button><button class="primary" id="next" disabled>次の質問　→</button></div><div class="quiz-note"><span id="usualHint">普段の自分に一番近いものを選んでください。</span><span id="soundHint" hidden>上部の「♪ 音」で発表音を切り替えられます。</span></div></div></section>
 <section id="loading" class="screen"><video id="cardRevealFilm" src="card-reveal-60fps.mp4" preload="none" playsinline muted aria-hidden="true"></video><canvas id="revealBackup" width="720" height="1280" hidden aria-hidden="true"></canvas><h2 id="cardRevealCaption" role="status">あなたのカジノタイプは…</h2></section>
-<section id="result" class="screen"><div id="resultContent"></div><div class="share-row"><button class="secondary" id="shareX">Xでシェア</button><button class="secondary" id="share">その他の共有</button><button class="secondary" id="save">結果カードを保存</button></div><div class="toast" id="toast" role="status"></div><img hidden id="cardPreview" alt="保存用の診断結果カード"><div class="actions"><button class="secondary" id="retry">もう一度診断する</button></div><p class="fine">本診断は娯楽用の独自コンテンツであり、心理学的な検証を行ったMBTI検査ではありません。表示の割合は回答傾向です。実際のゲームの勝率・能力とは無関係です。</p></section>
+<section id="result" class="screen"><div id="resultContent"></div><div class="share-row"><button class="secondary" id="shareX" type="button" aria-label="Xでシェア" title="Xでシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l8.1-9.3L.8 2h6.5l5.5 6.8L18.9 2Zm-1.1 18h1.8L6.4 3.9H4.5L17.8 20Z"/></svg></button><button class="secondary" id="share" type="button" aria-label="その他の共有" title="その他の共有"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m7.3 10.8 8.4-4.6m-8.4 7 8.4 4.6"/></svg></button><button class="secondary" id="save" type="button" aria-label="結果カードを保存" title="結果カードを保存"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><div class="toast" id="toast" role="status"></div><img hidden id="cardPreview" alt="保存用の診断結果カード"><div class="actions"><button class="secondary" id="retry">もう一度診断する</button></div><p class="fine">本診断は娯楽用の独自コンテンツであり、心理学的な検証を行ったMBTI検査ではありません。表示の割合は回答傾向です。実際のゲームの勝率・能力とは無関係です。</p></section>
 </main><footer>CASINO TYPE / ORIGINAL ENTERTAINMENT DIAGNOSIS</footer>
 
 
