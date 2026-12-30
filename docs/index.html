@@ -1777,31 +1777,46 @@ $('share').onclick=async()=>{
  try{await navigator.share({title,text,url:publicUrl})}
  catch(e){if(e.name!=='AbortError')await copyResult(message())}
 };
-async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1125;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,900,1125);grad.addColorStop(0,'#294148');grad.addColorStop(1,'#101b24');ctx.fillStyle=grad;ctx.fillRect(0,0,900,1125);ctx.strokeStyle='#e4c287';ctx.lineWidth=3;ctx.strokeRect(27,27,846,1071);ctx.textAlign='center';ctx.fillStyle='#e4c287';ctx.font='bold 32px Georgia';ctx.fillText('CASINO PLAYER TYPE',450,92);const classic=classicArt;
- const url=classic?URL.createObjectURL(new Blob([avatar(r.code,state.g,state.a)],{type:'image/svg+xml;charset=utf-8'})):portraitSrc(r.code,state.g,state.a);
- try{const img=new Image();img.src=url;await img.decode();
- if(classic)ctx.drawImage(img,238,113,424,405);
- else{ctx.save();ctx.beginPath();ctx.arc(450,316,199,0,Math.PI*2);ctx.clip();ctx.drawImage(img,251,117,398,398);ctx.restore();}
- }finally{if(classic)URL.revokeObjectURL(url);}ctx.font='bold 30px Georgia';ctx.fillText(`${identity(r).code} / ${t[1]}`,450,561,790);ctx.fillStyle='#f5f0e6';ctx.font='bold 53px sans-serif';ctx.fillText(identity(r).name,450,632,794);
- const genre=previewGenres.find(g=>g.codes.includes(r.code));
- ctx.font='bold 27px sans-serif';ctx.fillStyle='#e4c287';
- ctx.fillText('ジャンル　'+genre.name,450,681,790);
- const [statement,invitation]=shareText(r).split('\n\n');
- const split=statement.indexOf('、生粋の')+1;
- ctx.fillStyle='#f5f0e6';ctx.font='30px sans-serif';
- ctx.fillText(statement.slice(0,split),450,744,790);
- ctx.fillText(statement.slice(split),450,787,790);
- ctx.font='22px sans-serif';ctx.fillStyle='#c0d0cc';
- ctx.fillText(invitation.replace('\n','　'),450,834,790);
- ctx.strokeStyle='#897a59';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(84,861);ctx.lineTo(816,861);ctx.stroke();
- const pair=[['永遠の親友',resultDetails(r).companion],['生涯の恋人',dateMatchCode(r)]];
- pair.forEach(([label,code],i)=>{
-  const x=258+i*384;
-  ctx.fillStyle='#e4c287';ctx.font='24px sans-serif';ctx.fillText(label,x,903);
-  ctx.fillStyle='#f5f0e6';ctx.font='bold 28px sans-serif';
-  ctx.fillText(code+'　'+TYPES[code][0],x,950,359);
+async function buildCard(){
+ const r=state.result, who=identity(r), details=resultDetails(r);
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=900;
+ const ctx=canvas.getContext('2d');
+ const wash=ctx.createRadialGradient(90,55,0,90,55,810);
+ wash.addColorStop(0,'#263f43');wash.addColorStop(1,'#101e2e');
+ ctx.fillStyle=wash;ctx.fillRect(0,0,900,900);
+ const portrait=classicArt?URL.createObjectURL(new Blob([avatar(r.code,state.g,state.a)],{type:'image/svg+xml;charset=utf-8'})):portraitSrc(r.code,state.g,state.a);
+ try{
+  const img=new Image();img.src=portrait;await img.decode();
+  ctx.save();ctx.beginPath();ctx.arc(158,186,110,0,2*Math.PI);ctx.clip();
+  ctx.drawImage(img,48,76,220,220);ctx.restore();
+  ctx.strokeStyle='#c5a978';ctx.lineWidth=4;ctx.stroke();
+ }finally{if(classicArt)URL.revokeObjectURL(portrait);}
+ const gold='#e4c287', ivory='#f5f0e6';
+ ctx.fillStyle=gold;ctx.font='bold 26px Georgia';ctx.fillText(who.code,300,98);
+ ctx.fillStyle=ivory;ctx.font='bold 48px "Yu Mincho",serif';ctx.fillText(who.name,300,168,552);
+ const matches=[['永遠の親友：',details.companion],['生涯の恋人：',dateMatchCode(r)]];
+ ctx.font='26px system-ui,sans-serif';
+ matches.forEach(([label,code],i)=>{
+  const y=242+48*i;
+  ctx.fillStyle='#b7c6c9';ctx.fillText(label,300,y);
+  const x=300+ctx.measureText(label).width;
+  ctx.fillStyle=ivory;ctx.fillText(code+'/'+TYPES[code][0],x,y,852-x);
  });
- 
+ ctx.strokeStyle='#86795d';ctx.lineWidth=1;
+ for(const y of [357,759]){ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(852,y);ctx.stroke();}
+ const genre=previewGenres.find(g=>g.codes.includes(r.code));
+ const lines=('私は、'+genre.sharePhrase+'、').replace(/(チップを|流れを読んで|瞬間に|みんなと)/,'$1\n').split('\n');
+ ctx.fillStyle=ivory;ctx.font='39px "Yu Mincho",serif';
+ lines.forEach((line,i)=>ctx.fillText(line,48,508+62*i,804));
+ const highlight='生粋の'+details.game+'プレイヤー', ending='でした！';
+ ctx.font='39px "Yu Mincho",serif';const suffixWidth=ctx.measureText(ending).width;
+ ctx.font='bold 39px "Yu Mincho",serif';
+ const highlightWidth=Math.min(ctx.measureText(highlight).width,804-suffixWidth);
+ ctx.fillStyle=gold;ctx.fillText(highlight,48,646,highlightWidth);
+ ctx.font='39px "Yu Mincho",serif';ctx.fillStyle=ivory;ctx.fillText(ending,48+highlightWidth,646);
+ const title=document.querySelector('.quiz-title img');await title.decode();
+ ctx.drawImage(title,48,792,60*title.naturalWidth/title.naturalHeight,60);
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
  logo.src=css.match(/url\(["']?([^"')]+)/)[1];
@@ -1811,9 +1826,17 @@ async function buildCard(){const r=state.result,t=TYPES[r.code];const canvas=doc
  const pen=stamp.getContext('2d');
  pen.drawImage(logo,0,0);
  const pixels=pen.getImageData(0,0,stamp.width,stamp.height),rgba=pixels.data;
- for(let i=0;i<rgba.length;i+=4)rgba[i+3]=1.65*rgba[i]-.5*rgba[i+2]-23;
+ let left=stamp.width,right=-1,top=stamp.height,bottom=-1;
+ for(let i=0;i<rgba.length;i+=4){
+  rgba[i+3]=1.65*rgba[i]-.5*rgba[i+2]-23;
+  if(rgba[i+3]>70){
+   const x=i/4%stamp.width,y=Math.floor(i/4/stamp.width);
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+ }
  pen.putImageData(pixels,0,0);
- ctx.drawImage(stamp,(canvas.width-264)/2,987,264,88);
+ const w=right-left+1,h=bottom-top+1;
+ if(w>0&&h>0)ctx.drawImage(stamp,left,top,w,h,852-60*w/h,792,60*w/h,60);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
