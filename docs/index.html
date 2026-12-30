@@ -605,11 +605,13 @@ header #sound[aria-pressed=true] {
 #result .result-card{padding-bottom:6px}
 .result-name-row{display:grid;row-gap:0;margin:8px auto 0}
 #result .result-name-row>h2{text-align:center;margin-bottom:0}
-.result-name-row>.card-tools{justify-self:end}
+.result-name-row>.card-tools{justify-self:end;margin-right:-15px}
+.card-tools button:first-child svg{justify-self:end;margin-right:3px}
+.card-tools button:last-child svg{justify-self:start;margin-left:3px}
 .result-card .result-name-row h2{min-width:0;margin:0;font-size:clamp(19px,5vw,32px);overflow-wrap:anywhere}
 .card-tools{display:flex;flex:none}
 .card-tools button{width:54px;height:54px;padding:0;display:grid;place-items:center;color:#efd9ad;background:transparent;border:0;box-shadow:none;cursor:pointer;border-radius:50%}
-.card-tools svg{box-sizing:border-box;width:33px;height:33px;padding:6px;border:1px solid #cdb27980;border-radius:50%;background:#172a38bb;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card-tools svg{box-sizing:border-box;width:38px;height:38px;padding:8px;border:1px solid #cdb27980;border-radius:50%;background:#172a38bb;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .card-tools button:focus-visible{outline:2px solid #efd9ad}
 .card-tools button:active svg{background:#42505a}
 .card-tools button:disabled{opacity:.45;cursor:wait}
