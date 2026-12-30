@@ -6,7 +6,7 @@
 .result-card h2{font-size:clamp(20px,5.5vw,32px);text-wrap:balance}.axis-head{font-size:13px}
 .stories p,.game-card p{line-height:1.95;font-size:15px}
 .game-card{text-align:center;border-color:#947d53;background:linear-gradient(150deg,#243e3a,#14232c 75%);padding:26px clamp(18px,5vw,40px)}
-.game-card h3{margin:8px 0 18px}.game-card h4{font-size:clamp(23px,6vw,32px);margin:0 0 4px}.game-card p{text-align:left;margin:16px auto 0;max-width:34em}.game-card p:first-of-type{border-top:1px solid #e4c28755;padding-top:16px}
+.game-card h3{margin:0 0 6px}.game-card h4{font-size:clamp(23px,6vw,32px);margin:0 0 4px}.game-card p{text-align:left;margin:16px auto 0;max-width:34em}#result .game-card p:first-of-type{border-top:1px solid #e4c28755;margin-top:6px;padding-top:12px}
 header{gap:8px;flex-wrap:wrap}#sound{margin-left:auto;border:1px solid #657570;border-radius:20px;padding:5px 10px;color:var(--muted);background:transparent;font-size:12px}#sound[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
 @media(max-width:450px){.brand span{display:none}}
 .avatar svg{height:auto}.deal{display:flex;justify-content:center;margin:40px 0}.deal i{font:36px Georgia;color:#172630;background:#fff0d6;border:2px solid var(--gold);border-radius:7px;padding:12px 7px;animation:deal .28s both}.deal i:nth-child(even){color:#a03a47}.deal i:nth-child(2){animation-delay:.21s}.deal i:nth-child(3){animation-delay:.42s}.deal i:nth-child(4){animation-delay:.63s}
@@ -1332,7 +1332,7 @@ function gameCard(r,game){
     ]
   ]
 }[game];
- return `<section class="section game-card"><div class="kicker">YOUR GAME</div><h3>あなたにおすすめのゲーム</h3><div class="game-title"><img class="game-motif" src="game-icons/${en.toLowerCase().replace(/ /g,'')}.svg" alt=""><h4>${game}</h4><button class="game-help" type="button" data-game="${game}" aria-haspopup="dialog" aria-controls="gameRules" aria-label="${game}のルールを見る">?</button></div><div class="kicker">${en}</div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
+ return `<section class="section game-card"><h3>あなたにおすすめのゲーム</h3><div class="game-title"><img class="game-motif" src="game-icons/${en.toLowerCase().replace(/ /g,'')}.svg" alt=""><h4>${game}</h4><button class="game-help" type="button" data-game="${game}" aria-haspopup="dialog" aria-controls="gameRules" aria-label="${game}のルールを見る">?</button></div><p>${intro}</p><p>${reasons[r.sub]}</p></section>`;
 }
 
 // English initials identify the three variants within each basic type.
