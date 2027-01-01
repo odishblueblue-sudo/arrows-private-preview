@@ -1913,18 +1913,7 @@ async function saveImage(){
  if(!savedCard)await prepareCard();
  const card=savedCard;
  if(!card)return;
- const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(apple){
-  try{
-   const files=[new File([card.blob],card.name,{type:'image/jpeg'})];
-   if(navigator.share&&navigator.canShare?.({files})){
-    await navigator.share({files});
-    return;
-   }
-  }catch(e){if(e.name==='AbortError')return}
-  showSaveImage(card);
-  return;
- }
+ if(!window.confirm('結果カードを画像（JPEG）としてダウンロードしますか？'))return;
  const link=document.createElement('a');
  if(!('download' in link)){showSaveImage(card);return}
  link.href=card.url;link.download=card.name;
