@@ -607,15 +607,16 @@ header #sound[aria-pressed=true] {
 #result .result-card{padding-bottom:6px}
 .result-name-row{display:grid;row-gap:0;margin:8px auto 0}
 #result .result-name-row>h2{text-align:center;margin-bottom:0}
-.card-tools{display:grid;grid-template-columns:1fr min(320px,100% - 108px) 1fr;align-items:center;margin:9px -15px 5px;container-type:inline-size}
+.card-tools{display:grid;grid-template-columns:1fr min(218px,100% - 108px) 1fr;align-items:center;margin:9px -15px 5px;container-type:inline-size}
 .card-tools button{height:54px;padding:0;display:flex;align-items:center;justify-content:center;color:#efd9ad;background:transparent;border:0;box-shadow:none;cursor:pointer;border-radius:50%}
 .card-tools svg{box-sizing:border-box;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#nameSave{grid-column:2;gap:5px;border:1px solid #cdb27999;border-radius:27px;background:#172a38bb;font:600 clamp(14px,4.15cqi,18px)/1.2 system-ui,sans-serif;white-space:nowrap}
+#nameSave{grid-column:2;gap:5px;position:relative;isolation:isolate;border-radius:27px;font:600 clamp(14px,4.15cqi,18px)/1.2 system-ui,sans-serif;white-space:nowrap}
+#nameSave::before{content:"";position:absolute;inset:8px 0;z-index:-1;border:1px solid #cdb27999;border-radius:19px;background:#172a38bb}
 #nameSave svg{width:1.25em;height:1.25em}
-#nameShare{justify-self:end;width:54px}
+#nameShare{justify-self:start;width:54px}
 #nameShare svg{width:38px;height:38px;padding:8px;border:1px solid #cdb27980;border-radius:50%;background:#172a38bb}
 .card-tools button:focus-visible{outline:2px solid #efd9ad}
-#nameSave:active,#nameShare:active svg{background:#42505a}
+#nameSave:active::before,#nameShare:active svg{background:#42505a}
 .card-tools button:disabled{opacity:.45;cursor:wait}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <filter id="arrows-gold-alpha" color-interpolation-filters="sRGB">
@@ -1748,7 +1749,7 @@ function resultOverview(r,withStats=false){
  }).join('');
  return groups+(withStats?'<p class="total-foot">累計診断者数　'+(statsSnapshot?total.toLocaleString()+'人':'—')+'</p>':'');
 }
-function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><div class="result-name-row"><h2>${id.name}</h2><div class="card-tools"><button type="button" id="nameSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>結果カードをダウンロード</span></button><button type="button" id="nameShare" aria-label="結果カードをシェア" title="結果カードをシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m7.3 10.8 8.4-4.6m-8.4 7 8.4 4.6"/></svg></button></div></div></div><section class="section match attributes"><div role="tablist" aria-label="診断データ"><button type="button" role="tab" id="attributesTab" aria-controls="attributesPanel" aria-selected="true">あなたの属性</button><button type="button" role="tab" id="ratesTab" aria-controls="ratesPanel" aria-selected="false" tabindex="-1">みんなの診断割合</button></div><div role="tabpanel" id="attributesPanel" aria-labelledby="attributesTab">${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></div><div role="tabpanel" id="ratesPanel" aria-labelledby="ratesTab" hidden></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindTabs(['friend','date']);bindTabs(['attributes','rates'],name=>{
+function renderResult(){const r=state.result,g=state.g,a=state.a,d=resultDetails(r,g,a),t=d.t;const id=identity(r);$('resultContent').innerHTML=`<div class="result-card"><div class="kicker">YOUR CASINO PLAYER TYPE</div><div class="reveal-stage">${sparks(28)}<div class="avatar" id="avatar">${portraitMarkup(r.code,g,a)}</div></div><div class="type-code" title="${id.word}">${id.code} / ${t[1]}</div><div class="result-name-row"><h2>${id.name}</h2><div class="card-tools"><button type="button" id="nameSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>結果カード保存</span></button><button type="button" id="nameShare" aria-label="結果カードをシェア" title="結果カードをシェア"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m7.3 10.8 8.4-4.6m-8.4 7 8.4 4.6"/></svg></button></div></div></div><section class="section match attributes"><div role="tablist" aria-label="診断データ"><button type="button" role="tab" id="attributesTab" aria-controls="attributesPanel" aria-selected="true">あなたの属性</button><button type="button" role="tab" id="ratesTab" aria-controls="ratesPanel" aria-selected="false" tabindex="-1">みんなの診断割合</button></div><div role="tabpanel" id="attributesPanel" aria-labelledby="attributesTab">${AX.map((x,i)=>axisRow(x,r.percent[i])).join('')}<div class="subtype-key"><h4>サブタイプ</h4><dl><dt>D｜深掘り</dt><dd>ルールや戦略をじっくり知るのが楽しい。</dd><dt>S｜交流</dt><dd>同じ卓の人との会話や駆け引きを楽しむ。</dd><dt>E｜体験</dt><dd>初めてのゲームや新しい遊び方を試したい。</dd></dl></div></div><div role="tabpanel" id="ratesPanel" aria-labelledby="ratesTab" hidden></div></section>${stories(r)}${matches(r,d.companion)}${gameCard(r,d.game)}${venueCard(r,d.game)}`;bindTabs(['friend','date']);bindTabs(['attributes','rates'],name=>{
  if(name!=='rates')return;
  const panel=$('ratesPanel');
  function refresh(){
