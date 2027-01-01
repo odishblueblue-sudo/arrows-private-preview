@@ -1913,7 +1913,17 @@ async function saveImage(){
  if(!savedCard)await prepareCard();
  const card=savedCard;
  if(!card)return;
- if(!window.confirm('結果カードを画像（JPEG）としてダウンロードしますか？'))return;
+ if(navigator.share && navigator.canShare){
+  try{
+   const imageOnly={files:[new File([card.blob],card.name,{type:card.blob.type})]};
+   if(navigator.canShare(imageOnly)){
+    await navigator.share(imageOnly);
+    return;
+   }
+  }catch(error){
+   if(error.name==='AbortError')return;
+  }
+ }
  const link=document.createElement('a');
  if(!('download' in link)){showSaveImage(card);return}
  link.href=card.url;link.download=card.name;
