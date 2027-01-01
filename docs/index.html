@@ -1816,11 +1816,12 @@ async function buildCard(){
  const gold='#e4c287', ivory='#f5f0e6';
  ctx.fillStyle=gold;ctx.font='bold 26px Georgia';ctx.fillText(who.code,300,98);
  ctx.fillStyle=ivory;ctx.font='bold 48px "Yu Mincho",serif';ctx.fillText(who.name,300,168,552);
+ const labelColor='#b7c6c9';
  const matches=[['永遠の親友：',details.companion],['生涯の恋人：',dateMatchCode(r)]];
  ctx.font='26px system-ui,sans-serif';
  matches.forEach(([label,code],i)=>{
   const y=242+48*i;
-  ctx.fillStyle='#b7c6c9';ctx.fillText(label,300,y);
+  ctx.fillStyle=labelColor;ctx.fillText(label,300,y);
   const x=300+ctx.measureText(label).width;
   ctx.fillStyle=ivory;ctx.fillText(code+'/'+TYPES[code][0],x,y,852-x);
  });
@@ -1865,12 +1866,16 @@ async function buildCard(){
  pen.putImageData(pixels,0,0);
  const w=right-left+1,h=bottom-top+1;
  const address='福岡県北九州市小倉北区堺町';
- ctx.font='19px system-ui,sans-serif';
  const logoWidth=w>0&&h>0?60*w/h:0;
- const centerX=852-Math.max(logoWidth,ctx.measureText(address).width)/2;
- if(logoWidth)ctx.drawImage(stamp,left,top,w,h,centerX-logoWidth/2,544,logoWidth,60);
- ctx.textAlign='center';ctx.fillStyle='#d6d8d3';
- ctx.fillText(address,centerX,632);
+ if(logoWidth){
+  const centerX=852-logoWidth/2;
+  ctx.drawImage(stamp,left,top,w,h,centerX-logoWidth/2,544,logoWidth,60);
+  ctx.font='19px system-ui,sans-serif';
+  const addressSize=Math.min(19,Math.floor(19*logoWidth/ctx.measureText(address).width));
+  ctx.font=addressSize+'px system-ui,sans-serif';
+  ctx.textAlign='center';ctx.fillStyle=labelColor;
+  ctx.fillText(address,centerX,632,logoWidth);
+ }
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
