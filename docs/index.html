@@ -1801,11 +1801,11 @@ $('share').onclick=async()=>{
 async function buildCard(){
  const r=state.result, who=identity(r), details=resultDetails(r);
  const canvas=document.createElement('canvas');
- canvas.width=canvas.height=900;
+ canvas.width=900;canvas.height=650;
  const ctx=canvas.getContext('2d');
  const wash=ctx.createRadialGradient(90,55,0,90,55,810);
  wash.addColorStop(0,'#263f43');wash.addColorStop(1,'#101e2e');
- ctx.fillStyle=wash;ctx.fillRect(0,0,900,900);
+ ctx.fillStyle=wash;ctx.fillRect(0,0,canvas.width,canvas.height);
  const portrait=classicArt?URL.createObjectURL(new Blob([avatar(r.code,state.g,state.a)],{type:'image/svg+xml;charset=utf-8'})):portraitSrc(r.code,state.g,state.a);
  try{
   const img=new Image();img.src=portrait;await img.decode();
@@ -1825,19 +1825,26 @@ async function buildCard(){
   ctx.fillStyle=ivory;ctx.fillText(code+'/'+TYPES[code][0],x,y,852-x);
  });
  ctx.strokeStyle='#86795d';ctx.lineWidth=1;
- for(const y of [357,759]){ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(852,y);ctx.stroke();}
+ for(const y of [334,518]){ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(852,y);ctx.stroke();}
  const genre=previewGenres.find(g=>g.codes.includes(r.code));
- const lines=('私は、'+genre.sharePhrase+'、').replace(/(チップを|流れを読んで|瞬間に|みんなと)/,'$1\n').split('\n');
- ctx.fillStyle=ivory;ctx.font='39px "Yu Mincho",serif';
- lines.forEach((line,i)=>ctx.fillText(line,48,508+62*i,804));
+ const statement='私は、'+genre.sharePhrase+'、';
  const highlight='生粋の'+details.game+'プレイヤー', ending='でした！';
- ctx.font='39px "Yu Mincho",serif';const suffixWidth=ctx.measureText(ending).width;
- ctx.font='bold 39px "Yu Mincho",serif';
- const highlightWidth=Math.min(ctx.measureText(highlight).width,804-suffixWidth);
- ctx.fillStyle=gold;ctx.fillText(highlight,48,646,highlightWidth);
- ctx.font='39px "Yu Mincho",serif';ctx.fillStyle=ivory;ctx.fillText(ending,48+highlightWidth,646);
+ const bodyWidth=canvas.width-96, serif='"Yu Mincho",serif';
+ ctx.font='38px '+serif;
+ const leadSize=Math.min(38,Math.floor(38*bodyWidth/ctx.measureText(statement).width));
+ ctx.font=leadSize+'px '+serif;ctx.fillStyle=ivory;
+ ctx.fillText(statement,48,405);
+ ctx.font='bold 54px '+serif;
+ const headlineWidth=ctx.measureText(highlight).width;
+ ctx.font='37px '+serif;
+ const scale=Math.min(1,bodyWidth/(headlineWidth+ctx.measureText(ending).width));
+ ctx.font='bold '+Math.floor(54*scale)+'px '+serif;ctx.fillStyle=gold;
+ ctx.fillText(highlight,48,474);
+ const endingX=48+ctx.measureText(highlight).width;
+ ctx.font=Math.floor(37*scale)+'px '+serif;ctx.fillStyle=ivory;
+ ctx.fillText(ending,endingX,474);
  const title=document.querySelector('.quiz-title img');await title.decode();
- ctx.drawImage(title,48,792,60*title.naturalWidth/title.naturalHeight,60);
+ ctx.drawImage(title,48,550,60*title.naturalWidth/title.naturalHeight,60);
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
  logo.src=css.match(/url\(["']?([^"')]+)/)[1];
@@ -1857,7 +1864,7 @@ async function buildCard(){
  }
  pen.putImageData(pixels,0,0);
  const w=right-left+1,h=bottom-top+1;
- if(w>0&&h>0)ctx.drawImage(stamp,left,top,w,h,852-60*w/h,792,60*w/h,60);
+ if(w>0&&h>0)ctx.drawImage(stamp,left,top,w,h,852-60*w/h,550,60*w/h,60);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
