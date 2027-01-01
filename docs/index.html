@@ -1844,7 +1844,7 @@ async function buildCard(){
  ctx.font=Math.floor(37*scale)+'px '+serif;ctx.fillStyle=ivory;
  ctx.fillText(ending,endingX,474);
  const title=document.querySelector('.quiz-title img');await title.decode();
- ctx.drawImage(title,48,550,60*title.naturalWidth/title.naturalHeight,60);
+ ctx.drawImage(title,48,544,60*title.naturalWidth/title.naturalHeight,60);
  const logo=new Image();
  const css=getComputedStyle(document.documentElement).getPropertyValue('--arrows');
  logo.src=css.match(/url\(["']?([^"')]+)/)[1];
@@ -1864,7 +1864,13 @@ async function buildCard(){
  }
  pen.putImageData(pixels,0,0);
  const w=right-left+1,h=bottom-top+1;
- if(w>0&&h>0)ctx.drawImage(stamp,left,top,w,h,852-60*w/h,550,60*w/h,60);
+ const address='福岡県北九州市小倉北区堺町';
+ ctx.font='19px system-ui,sans-serif';
+ const logoWidth=w>0&&h>0?60*w/h:0;
+ const centerX=852-Math.max(logoWidth,ctx.measureText(address).width)/2;
+ if(logoWidth)ctx.drawImage(stamp,left,top,w,h,centerX-logoWidth/2,544,logoWidth,60);
+ ctx.textAlign='center';ctx.fillStyle='#d6d8d3';
+ ctx.fillText(address,centerX,632);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
  if(!blob||blob.type!=='image/jpeg')throw Error('JPEG');
  const name='CASINO_TYPE_'+identity(r).code+'.jpg';
